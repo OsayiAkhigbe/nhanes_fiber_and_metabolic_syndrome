@@ -4,12 +4,15 @@
 
 # packages used ----
 if(!require(pacman)) install.packages("pacman") # installs pacman if not yet installed
-pacman::p_load(                                 # installs the following packages if not yet installed
+pacman::p_load(                                 # loads the following packages. Auto installs missing packages.
   nhanesA,
   survey,
   mice,
   tidyverse,
-  here
+  here,
+  visdat,    # installed but called with ::
+  inspectdf,  # installed but called with ::
+  janitor    # installed but called with ::
 )
 
 # What is this project
@@ -17,13 +20,13 @@ pacman::p_load(                                 # installs the following package
 # https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full
 
 # Creating function to download and save nhanes data frames if not already downloaded.
-nhanes_data_grab <- function(object, df) {
-  if(file.exists(here(".data_sets/", paste0(object, ".rds")))) {  
-    message("Loading ", df,"...")
-    readRDS(here(".data_sets/", paste0(object, ".rds")))    # load if data exist. 
+nhanes_data_grab <- function(object, code) {
+  if(file.exists(here(".data_sets/", paste0(object, ".rds")))) {      # if file *.rds exists ########### are hidden files denoted with (.) on all OS systems?
+    message("Loading ", code,"...")                   ######### message probably not needed?
+    readRDS(here(".data_sets/", paste0(object, ".rds")))              # load *.rds 
 } else {
-    message("Downloading ", df,"...")
-    download <- nhanes(df)                              # Download data frame
+    message("Downloading ", code,"...")
+    download <- nhanes(code)                                            # Download data frame
     download |> saveRDS(here(".data_sets/", paste0(object, ".rds")))  # Save data frame to disk in hidden folder as a .rds file
     download
   }
@@ -70,15 +73,17 @@ bpq <- nhanes_data_grab("bpq", "BPQ_J")      # prescription_for_HBP (Yes / No) =
 # regarding vital status was not perturbed.
 
 # Download Mortality data
-mort_years <- c("2017_2018", "2015_2016")    # select mortality years to be downloaded
+mortality_data_years <- c("2017_2018", "2015_2016")    # select mortality years to be downloaded
 
 urls <- c()       # Prevents duplicates in the event of rerunning code
 
-for (mort_year in mort_years) {
-  urls <- c(urls, paste0("https://ftp.cdc.gov/pub/Health_Statistics/NCHS/datalinkage/linked_mortality/NHANES_", mort_year, "_MORT_2019_PUBLIC.dat"))
+for (mortality_data_year in mortality_data_years) {
+  urls <- c(urls, paste0("https://ftp.cdc.gov/pub/Health_Statistics/NCHS/
+                         datalinkage/linked_mortality/NHANES_", 
+                         mortality_data_year, "_MORT_2019_PUBLIC.dat"))
 }
 
-print(urls) # These the file(s) will be downloaded from these/this URL(s)
+print(urls) # The file(s) will be downloaded from these/this URL(s)
 
 for (url in urls) {
   if(!file.exists(here(".data_sets/", basename(url)))) {                # Only proceeds if file(s) is/are not already in the .data_sets/ directory.
@@ -89,8 +94,9 @@ for (url in urls) {
 } 
 
 # Load Mortality data
+# Need to it adapt for better usability. ############################### 
 # This code chunk was taken from the CDC National Death Index 2019 public-use Smaple R Software paogram
-#-----------------------------------------------------------------------------------------------------------------
+# -----------------------------------------------------------------------------------------------------------------
 # "
 # ** PUBLIC-USE LINKED MORTALITY FOLLOW-UP THROUGH DECEMBER 31, 2019 **
 #
@@ -126,21 +132,19 @@ dsn <- read_fwf(file=srvyin,
 #-----------------------------------------------------------------------------------------------------------------
 
 
-############# use code book to explain what they mean
+############# use code book to explain what each object means
 dsn |> head()
 
 dsn |> visdat::vis_dat() # All data values are of class integer
 
-# I'll be making my own functions on occasion to practice
-missingness <- function(data, object) {      
-  data |> count({{object}} |> is.na()) |> # counts how many values are missing in a given object
-  mutate(`%` = n/nrow(data)*100)          # makes new columb showing what percent of data is missing/not missing
-}
-
-for (variable in dsn |> names()) {
-  output <- dsn |> missingness(!!sym(variable))
-  print(output)
-}
+# Summary table of missingness
+dsn |> summarise(across(
+  everything(), ~ sum(is.na(.x)))) |> 
+  pivot_longer(everything(),
+               names_to = "dsn_objects",
+               values_to = "n_missing") |> 
+  mutate(percent_missing = n_missing/ nrow(dsn) * 100) |> 
+  arrange(-n_missing)
 
 
 dsn |> inspectdf::inspect_num()
@@ -149,7 +153,6 @@ dsn |> inspectdf::inspect_num() |>
   inspectdf::show_plot()
 
 
-# might need to rename seqn to SEQN at some point to match NHANES
 # Data merging ----
 # Merge all data sets by Sequence Number (SEQN)
 nhanes_merged <- demo |>
@@ -160,12 +163,7 @@ nhanes_merged <- demo |>
   full_join(hdl,  by = "SEQN") |>
   full_join(trig, by = "SEQN") |>
   full_join(bpq,  by = "SEQN")
-# full_join(cvd,  by = "SEQN")
-# full_join(all_cause, by = "SEQN")
 
-
-# Clean up Environment
-#rm(list = ls()[!ls() %in% "nhanes_merged"]) 
  
 # Select and rename columns
 nhanes_predictors <- nhanes_merged |> 
@@ -187,6 +185,24 @@ nhanes_predictors <- nhanes_merged |>
   )
 
 nhanes_predictors |> head()
+
+# renaming seqn to SEQN to match NHANES
+dsn_rename <- dsn |> 
+  rename(SEQN = seqn)
+
+# Merge nhanes and mortality data frames
+merged_df <- nhanes_predictors |> 
+  full_join(dsn_rename, by = "SEQN")
+
+# checking merges were done correctly
+identical(
+  c(nhanes_predictors |> names(),                 # columb names of nhanes_predictors + dsn_rename
+    dsn_rename |> select(!"SEQN") |>  names()),   # removing extra SEQN
+  merged_df |> names())                           # identical to merged_df
+
+
+# Clean up Environment
+#rm(list = ls()[!ls() %in% "merged_df"]) 
 
 
 # Selection criteria ----
@@ -253,7 +269,7 @@ mets_df |> count()
 
 # full n_criteria subset accounted for
 janitor::tabyl(mets_df, n_criteria) |> 
-  select(n) |>  colSums() == mets_df |> count()
+  select(n) |> colSums() == mets_df |> count()
 
 
 # Check all criteria in spread sheet
