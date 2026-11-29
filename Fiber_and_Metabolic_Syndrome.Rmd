@@ -1,10 +1,11 @@
+## Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018
+2026-11-14
 
-```{r}
-# Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018
-# 2026-11-14
-# Osayi Akhigbe
+Osayi Akhigbe
 
-# packages used ----
+### Packages used
+
+```{r message=FALSE}
 if(!require(pacman)) install.packages("pacman") # installs pacman if not yet installed
 pacman::p_load(                                 # loads the following packages. Auto installs missing packages.
   nhanesA,
@@ -16,65 +17,119 @@ pacman::p_load(                                 # loads the following packages. 
   inspectdf,  # installed but called with ::
   janitor    # installed but called with ::
 )
+```
 
-# What is this project
-# Replication of: Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018
-# https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full
+### What is this project
 
+Replication of: Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018
+<https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
+
+ ######Probably should hide this chunk
+```{r}
 # Creating function to download and save nhanes data frames if not already downloaded.
-nhanes_data_grab <- function(object, code) {
-  if(file.exists(here(".data_sets/", paste0(object, ".rds")))) {      # if file *.rds exists ########### are hidden files denoted with (.) on all OS systems?
-    message("Loading ", code,"...")                   ######### message probably not needed?
-    readRDS(here(".data_sets/", paste0(object, ".rds")))              # load *.rds 
+nhanes_data_grab <- function(object, df) {
+  if(file.exists(here(".data_sets", paste0(object, ".rds")))) {      # if file *.rds exists 
+    #message("Loaded ", df,"...")                   ######### message probably not needed?
+    readRDS(here(".data_sets", paste0(object, ".rds")))              # load *.rds 
 } else {
-    message("Downloading ", code,"...")
-    download <- nhanes(code)                                            # Download data frame
-    download |> saveRDS(here(".data_sets/", paste0(object, ".rds")))  # Save data frame to disk in hidden folder as a .rds file
+    message("Downloading ", df,"...")
+    download <- nhanes(df)                                          # Download data frame
+    download |> saveRDS(here(
+      ".data_sets/", paste0(object, ".rds")))  # Save data frame to disk in hidden folder
     download
   }
 }
+```
 
+# Data used
+### **CDC NHANES**
+
+The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018
+ Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
+
+`Data from NHANES 1999-2016 will be included later`
+
+```{r}
 # Data used ----
-
-# The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 ################ Data from NHANES 1999-2016 will be included later
-# Index: https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017
-
-# create hidden directory if it doesn't exist already
+# create hidden directory to store all downloaded data sets
 dir.create(here(".data_sets"), showWarnings = FALSE)
+```
 
-# *** Demographics: age, sex, race, income, sample weights ***
-# age = RIDAGEYR: "Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age."
-# sex = RIAGENDR: Male or Female
-# race = RIDRETH3: "This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans."
-# poverty_income_ratio = "INDFMPIR - Ratio of family income to poverty" (Need to control for social economic factors)
-# education = DMDEDUC2 (age 20+) "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?"
+**DEMO_J from Demographics for age, sex, race, income, sample weights** 
+
+- **`age` object name is `RIDAGEYR`**
+("Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age.")
+
+- **`sex` object name is `RIAGENDR`** (Male or Female)
+
+- **`race` object name is `RIDRETH3`**
+("This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans.")
+
+- **`poverty_income_ratio` object name is `INDFMPIR`** ("Ratio of family income to poverty")
+
+- **`education` object name is `DMDEDUC2`**
+((age 20+) "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?")
+
+```{r}
 demo <- nhanes_data_grab("demo", "DEMO_J")
+```
 
-# Dietary Interview - Total Nutrient Intakes, Day 1
-diet <- nhanes_data_grab("diet", "DR1TOT_J") # dietary_fiber (g/day) = DR1TFIBE
+**DR1TOT_J from Dietary Interview for Total Nutrient Intakes, Day 1**
 
-# Examination Data - Blood Pressure and Body Measures
-bpx  <- nhanes_data_grab("bpx", "BPX_J")     # systolic_BP ((1st rdg) mm Hg) = BPXSY1; Diastolic ((1st rdg) mm Hg) = BPXDI1
-bmx  <- nhanes_data_grab("bmx", "BMX_J")     # waist_circumference (cm) = BMXWAIST
+`dietary_fiber`(g/day) object name is `DR1TFIBE`
+```{r}
+diet <- nhanes_data_grab("diet", "DR1TOT_J") 
+```
 
-# Laboratory Data - Plasma Fasting glucose, HDL and triglycerides
-glu  <- nhanes_data_grab("glu", "GLU_J")     # glucose (mg/dL) = LBXGLU 
-hdl  <- nhanes_data_grab("hdl", "HDL_J")     # hdl_cholesterol (mg/dL) = LBDHDD 
-trig <- nhanes_data_grab("trig", "TRIGLY_J")  # triglycerides (mg/dL)= LBXTR (LDL not needed for MetS)
+**BPX_J from Examination Data Blood Pressure and Body Measures**
 
-# Questionnaire Data - Blood Pressure & Cholesterol
-bpq <- nhanes_data_grab("bpq", "BPQ_J")      # prescription_for_HBP (Yes / No) = BPQ050A
+- `Systolic_BP`((1st rdg) mm Hg) object name is `BPXSY1`
 
+- `Diastolic`((1st rdg) mm Hg) object name is `BPXDI1`
+```{r}
+bpx  <- nhanes_data_grab("bpx", "BPX_J")
+```
+**BMX_J from Examination Data for waist circumference**
 
+`Waist_circumference`(cm) object name is `BMXWAIST`
+```{r}
+bmx  <- nhanes_data_grab("bmx", "BMX_J")
+```
 
+**GLU_J from Laboratory Data for Plasma Fasting glucose**
+`glucose`(mg/dL) = `LBXGLU`
+```{r}
+glu  <- nhanes_data_grab("glu", "GLU_J")
+```
+**HDL_J from Laboratory Data for HDL Cholesterol**
+`hdl_cholesterol`(mg/dL) = `LBDHDD` 
+```{r}
+hdl  <- nhanes_data_grab("hdl", "HDL_J")
+```
 
-# ###################################*** 
-# Mortality: all-cause, CVD-specific
-############ Participants included in the Public-use mortality files are all adults  
-# "Synthetic data were substituted for follow-up time or underlying cause of death for select records. Information"
-# regarding vital status was not perturbed.
+**HDL_J from Laboratory Data for triglycerides**
+`triglycerides`(mg/dL)= `LBXTR`
+```{r}
+trig <- nhanes_data_grab("trig", "TRIGLY_J")  # LDL not needed for MetS
+```
 
-# Download Mortality data
+**Questionnaire Data - Blood Pressure & Cholesterol**
+`prescription_for_HBP`(Yes / No) = `BPQ050A`
+```{r}
+bpq <- nhanes_data_grab("bpq", "BPQ_J")
+```
+
+### **CDC Public-use mortality files from National Death Index**
+<https://www.cdc.gov/nchs/linked-data/mortality-files/index.html>
+
+Participants included in the Public-use mortality files are all adults 
+
+"Synthetic data were substituted for follow-up time or underlying cause of death for select records. Information"
+
+"regarding vital status was not perturbed."
+
+**Download Mortality data**
+```{r}
 mortality_data_years <- c("2017_2018", "2015_2016")    # select mortality years to be downloaded
 
 urls <- c()       # Prevents duplicates in the event of rerunning code
@@ -85,20 +140,19 @@ for (mortality_data_year in mortality_data_years) {
                          mortality_data_year, "_MORT_2019_PUBLIC.dat"))
 }
 
-print(urls) # The file(s) will be downloaded from these/this URL(s)
-
 for (url in urls) {
   if(!file.exists(here(".data_sets/", basename(url)))) {                # Only proceeds if file(s) is/are not already in the .data_sets/ directory.
     message("Downloading ", basename(url),"...")
     url |> download.file(destfile = here(".data_sets", basename(url)),  # Downloading all selected mortality years to .data_sets/ directory.
-                         method = "wget")                               # Change method depending on you operating system (ex: method = "libcurl")
+                         method = "wget")          # Change method depending on you operating system (ex: method = "libcurl")
   }
 } 
-
-# Load Mortality data
-# Need to it adapt for better usability. ############################### 
-# This code chunk was taken from the CDC National Death Index 2019 public-use Smaple R Software paogram
 ```
+
+Load Mortality data
+Need to it adapt for better usability. 
+
+ ###############################This code chunk was taken from the CDC National Death Index 2019 public-use Smaple R Software paogram
 ```{r}
 # "
 # ** PUBLIC-USE LINKED MORTALITY FOLLOW-UP THROUGH DECEMBER 31, 2019 **
@@ -132,9 +186,12 @@ dsn <- read_fwf(file=srvyin,
 
 # NOTE:   SEQN is the unique ID for NHANES.
 # "
-#-----------------------------------------------------------------------------------------------------------------
+#----------------------------------------------------------------------------------------------------------
+
+```
 
 
+```{r}
 ############# use code book to explain what each object means
 dsn |> head()
 
@@ -354,4 +411,3 @@ mets_df |>
 # Remember that ages greater than or equal to 80 are set to 80
 hist(mets_df$age)
 ```
-
