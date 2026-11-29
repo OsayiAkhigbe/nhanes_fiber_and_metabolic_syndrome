@@ -1,3 +1,5 @@
+
+```{r}
 # Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018
 # 2026-11-14
 # Osayi Akhigbe
@@ -96,7 +98,8 @@ for (url in urls) {
 # Load Mortality data
 # Need to it adapt for better usability. ############################### 
 # This code chunk was taken from the CDC National Death Index 2019 public-use Smaple R Software paogram
-# -----------------------------------------------------------------------------------------------------------------
+```
+```{r}
 # "
 # ** PUBLIC-USE LINKED MORTALITY FOLLOW-UP THROUGH DECEMBER 31, 2019 **
 #
@@ -141,9 +144,9 @@ dsn |> visdat::vis_dat() # All data values are of class integer
 dsn |> summarise(across(
   everything(), ~ sum(is.na(.x)))) |> 
   pivot_longer(everything(),
-               names_to = "dsn_objects",
+               names_to = "dsn",
                values_to = "n_missing") |> 
-  mutate(percent_missing = n_missing/ nrow(dsn) * 100) |> 
+  mutate(percent_missing = n_missing/ nrow({{dsn}}) * 100) |> 
   arrange(-n_missing)
 
 
@@ -203,6 +206,7 @@ identical(
 
 # Clean up Environment
 #rm(list = ls()[!ls() %in% "merged_df"]) 
+
 
 
 # Selection criteria ----
@@ -349,7 +353,5 @@ mets_df |>
 
 # Remember that ages greater than or equal to 80 are set to 80
 hist(mets_df$age)
-
-
-
+```
 
