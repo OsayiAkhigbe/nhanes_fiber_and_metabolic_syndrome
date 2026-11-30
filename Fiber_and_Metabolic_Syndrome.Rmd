@@ -1,4 +1,5 @@
 ## Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018
+
 2026-11-14
 
 Osayi Akhigbe
@@ -21,10 +22,10 @@ pacman::p_load(                                 # loads the following packages. 
 
 ### What is this project
 
-Replication of: Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018
-<https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
+Replication of: Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018 <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
 
- ######Probably should hide this chunk
+######Probably should hide this chunk
+
 ```{r}
 # Creating function to download and save nhanes data frames if not already downloaded.
 nhanes_data_grab <- function(object, df) {
@@ -42,10 +43,10 @@ nhanes_data_grab <- function(object, df) {
 ```
 
 # Data used
+
 ### **CDC NHANES**
 
-The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018
- Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
+The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
 
 `Data from NHANES 1999-2016 will be included later`
 
@@ -55,20 +56,17 @@ The Data comes from The National Health and Nutrition Examination Survey (NHANES
 dir.create(here(".data_sets"), showWarnings = FALSE)
 ```
 
-**DEMO_J from Demographics for age, sex, race, income, sample weights** 
+**DEMO_J from Demographics for age, sex, race, income, sample weights**
 
-- **`age` object name is `RIDAGEYR`**
-("Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age.")
+- **`age` object name is `RIDAGEYR`** ("Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age.")
 
 - **`sex` object name is `RIAGENDR`** (Male or Female)
 
-- **`race` object name is `RIDRETH3`**
-("This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans.")
+- **`race` object name is `RIDRETH3`** ("This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans.")
 
 - **`poverty_income_ratio` object name is `INDFMPIR`** ("Ratio of family income to poverty")
 
-- **`education` object name is `DMDEDUC2`**
-((age 20+) "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?")
+- **`education` object name is `DMDEDUC2`** ((age 20+) "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?")
 
 ```{r}
 demo <- nhanes_data_grab("demo", "DEMO_J")
@@ -77,6 +75,7 @@ demo <- nhanes_data_grab("demo", "DEMO_J")
 **DR1TOT_J from Dietary Interview for Total Nutrient Intakes, Day 1**
 
 `dietary_fiber`(g/day) object name is `DR1TFIBE`
+
 ```{r}
 diet <- nhanes_data_grab("diet", "DR1TOT_J") 
 ```
@@ -86,49 +85,55 @@ diet <- nhanes_data_grab("diet", "DR1TOT_J")
 - `Systolic_BP`((1st rdg) mm Hg) object name is `BPXSY1`
 
 - `Diastolic`((1st rdg) mm Hg) object name is `BPXDI1`
+
 ```{r}
 bpx  <- nhanes_data_grab("bpx", "BPX_J")
 ```
+
 **BMX_J from Examination Data for waist circumference**
 
 `Waist_circumference`(cm) object name is `BMXWAIST`
+
 ```{r}
 bmx  <- nhanes_data_grab("bmx", "BMX_J")
 ```
 
-**GLU_J from Laboratory Data for Plasma Fasting glucose**
-`glucose`(mg/dL) = `LBXGLU`
+**GLU_J from Laboratory Data for Plasma Fasting glucose** `glucose`(mg/dL) = `LBXGLU`
+
 ```{r}
 glu  <- nhanes_data_grab("glu", "GLU_J")
 ```
-**HDL_J from Laboratory Data for HDL Cholesterol**
-`hdl_cholesterol`(mg/dL) = `LBDHDD` 
+
+**HDL_J from Laboratory Data for HDL Cholesterol** `hdl_cholesterol`(mg/dL) = `LBDHDD`
+
 ```{r}
 hdl  <- nhanes_data_grab("hdl", "HDL_J")
 ```
 
-**HDL_J from Laboratory Data for triglycerides**
-`triglycerides`(mg/dL)= `LBXTR`
+**HDL_J from Laboratory Data for triglycerides** `triglycerides`(mg/dL)= `LBXTR`
+
 ```{r}
 trig <- nhanes_data_grab("trig", "TRIGLY_J")  # LDL not needed for MetS
 ```
 
-**Questionnaire Data - Blood Pressure & Cholesterol**
-`prescription_for_HBP`(Yes / No) = `BPQ050A`
+**Questionnaire Data - Blood Pressure & Cholesterol** `prescription_for_HBP`(Yes / No) = `BPQ050A`
+
 ```{r}
 bpq <- nhanes_data_grab("bpq", "BPQ_J")
 ```
 
 ### **CDC Public-use mortality files from National Death Index**
+
 <https://www.cdc.gov/nchs/linked-data/mortality-files/index.html>
 
-Participants included in the Public-use mortality files are all adults 
+Participants included in the Public-use mortality files are all adults
 
 "Synthetic data were substituted for follow-up time or underlying cause of death for select records. Information"
 
 "regarding vital status was not perturbed."
 
 **Download Mortality data**
+
 ```{r}
 mortality_data_years <- c("2017_2018", "2015_2016")    # select mortality years to be downloaded
 
@@ -149,10 +154,10 @@ for (url in urls) {
 } 
 ```
 
-Load Mortality data
-Need to it adapt for better usability. 
+Load Mortality data Need to it adapt for better usability.
 
- ###############################This code chunk was taken from the CDC National Death Index 2019 public-use Smaple R Software paogram
+###############################This code chunk was taken from the CDC National Death Index 2019 public-use Smaple R Software paogram
+
 ```{r}
 # "
 # ** PUBLIC-USE LINKED MORTALITY FOLLOW-UP THROUGH DECEMBER 31, 2019 **
@@ -189,7 +194,6 @@ dsn <- read_fwf(file=srvyin,
 #----------------------------------------------------------------------------------------------------------
 
 ```
-
 
 ```{r}
 ############# use code book to explain what each object means
@@ -321,13 +325,18 @@ mets_df <- nhanes_predictors |>
            na.rm = TRUE)
          
   ) |> filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
-
-
-# Making sure the new n_criteria variable makes sense
+```
+Making sure the new n_criteria variable makes sense
+```{r}
 janitor::tabyl(mets_df, n_criteria) 
+```
 
+There are 1329 total subjects that meet the ATP III criteria for metabolic syndrome
+```{r}
 mets_df |> count()
+```
 
+```{r}
 # full n_criteria subset accounted for
 janitor::tabyl(mets_df, n_criteria) |> 
   select(n) |> colSums() == mets_df |> count()
@@ -354,7 +363,49 @@ summary(mets_df$waist_circumference)
 nhanes_predictors$waist_circumference |> hist()
 summary(nhanes_predictors$waist_circumference)
 
+```
 
+
+**numeric**
+
+# make a summary table showing all the min values and compar them to MetS criteria. this will conferm that the filtering worked as intended.
+```{r}
+# group by sex for both waist_check and hdl_check
+
+# min and max values of basic checks for triglycerides, glucose
+mets_df |> select(triglycerides, glucose) |> 
+summarise(across(everything(), ~ min(.x, na.rm = TRUE), .names = "min_{.col}"),
+          across(everything(), ~ max(.x, na.rm = TRUE), .names = "max_{.col}"))
+
+# HBP needs a better check...
+
+```
+
+insted of doing this summary that's hard to see. make a box/violin plot. to better show the outliers and visualize the data.
+```{r}
+summary(mets_df)
+```
+
+Comparing the hole set to the comforted MetS set
+
+Hole set
+```{r}
+nhanes_predictors |> select(
+  !c(SEQN)) |> 
+    inspectdf::inspect_num() |> 
+    inspectdf::show_plot()
+```
+
+MetS set
+```{r}
+mets_df |> select(
+  !c(SEQN, n_criteria)) |> 
+  inspectdf::inspect_num() |> 
+  inspectdf::show_plot()
+```
+
+
+```{r}
 
 # check classes
 mets_df |> visdat::vis_dat()
@@ -384,15 +435,9 @@ mets_df |> select(
 mets_df$education |> janitor::tabyl() # 0.83% of subset missing
 
 mets_df$prescription_for_HBP |> janitor::tabyl() # 40.78% of subset missing
+```
 
-
-# *** numeric ***
-# glucose and triglycerides have scaling that's off. Maybe some outliers?
-mets_df |> select(
-  !c(SEQN, n_criteria)) |> 
-  inspectdf::inspect_num() |> 
-  inspectdf::show_plot()
-
+```{r}
 # table of missingness for numeric objects
 mets_df |> 
   select(where(is.numeric) & !c(SEQN, n_criteria)) |> 
