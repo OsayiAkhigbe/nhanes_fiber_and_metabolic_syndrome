@@ -4,37 +4,44 @@
 
 Osayi Akhigbe
 
+
+### What is this project
+
+Replication: 
+
+Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018 <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
+
+
 ### Packages used
 
 ```{r message=FALSE}
 if(!require(pacman)) install.packages("pacman") # installs pacman if not yet installed
 pacman::p_load(                                 # loads the following packages. Auto installs missing packages.
-  nhanesA,
-  survey,
-  mice,
-  tidyverse,
+  nhanesA, 
+  survey,        # Needed for the survey weighted moldes
+  #mice,         # May do some sensitivity analysis at the end to compare results
+  tidyverse, 
   here,
-  visdat,    # installed but called with ::
-  inspectdf,  # installed but called with ::
-  janitor    # installed but called with ::
+  # installed but called with ::
+  visdat, 
+  inspectdf, 
+  janitor  
 )
 ```
 
-### What is this project
 
-Replication of: Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018 <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
 
 ######Probably should hide this chunk
 
 ```{r}
 # Creating function to download and save nhanes data frames if not already downloaded.
 nhanes_data_grab <- function(object, df) {
-  if(file.exists(here(".data_sets", paste0(object, ".rds")))) {      # if file *.rds exists 
+  if(file.exists(here(".data_sets", paste0(object, ".rds")))) {  # if file *.rds exists 
     #message("Loaded ", df,"...")                   ######### message probably not needed?
-    readRDS(here(".data_sets", paste0(object, ".rds")))              # load *.rds 
+    readRDS(here(".data_sets", paste0(object, ".rds")))          # load *.rds 
 } else {
     message("Downloading ", df,"...")
-    download <- nhanes(df)                                          # Download data frame
+    download <- nhanes(df)   # Download data frame
     download |> saveRDS(here(
       ".data_sets/", paste0(object, ".rds")))  # Save data frame to disk in hidden folder
     download
@@ -49,10 +56,8 @@ nhanes_data_grab <- function(object, df) {
 The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
 
 `Data from NHANES 1999-2016 will be included later`
-
+Create directory (hidden for Unix and git) to store all downloaded data sets
 ```{r}
-# Data used ----
-# create hidden directory to store all downloaded data sets
 dir.create(here(".data_sets"), showWarnings = FALSE)
 ```
 
@@ -98,25 +103,33 @@ bpx  <- nhanes_data_grab("bpx", "BPX_J")
 bmx  <- nhanes_data_grab("bmx", "BMX_J")
 ```
 
-**GLU_J from Laboratory Data for Plasma Fasting glucose** `glucose`(mg/dL) = `LBXGLU`
+**GLU_J from Laboratory Data for Plasma Fasting glucose** 
+
+`glucose`(mg/dL) object name is `LBXGLU`
 
 ```{r}
 glu  <- nhanes_data_grab("glu", "GLU_J")
 ```
 
-**HDL_J from Laboratory Data for HDL Cholesterol** `hdl_cholesterol`(mg/dL) = `LBDHDD`
+**HDL_J from Laboratory Data for HDL Cholesterol** 
+
+`hdl_cholesterol`(mg/dL) object name is `LBDHDD`
 
 ```{r}
 hdl  <- nhanes_data_grab("hdl", "HDL_J")
 ```
 
-**HDL_J from Laboratory Data for triglycerides** `triglycerides`(mg/dL)= `LBXTR`
+**HDL_J from Laboratory Data for triglycerides** 
+
+`triglycerides`(mg/dL) object name is `LBXTR`
 
 ```{r}
 trig <- nhanes_data_grab("trig", "TRIGLY_J")  # LDL not needed for MetS
 ```
 
-**Questionnaire Data - Blood Pressure & Cholesterol** `prescription_for_HBP`(Yes / No) = `BPQ050A`
+**Questionnaire Data - Blood Pressure & Cholesterol** 
+
+`prescription_for_HBP`(Yes / No) = `BPQ050A`
 
 ```{r}
 bpq <- nhanes_data_grab("bpq", "BPQ_J")
@@ -139,17 +152,24 @@ mortality_data_years <- c("2017_2018", "2015_2016")    # select mortality years 
 
 urls <- c()       # Prevents duplicates in the event of rerunning code
 
+# Makes a vector of urls with the selected mortality years
 for (mortality_data_year in mortality_data_years) {
-  urls <- c(urls, paste0("https://ftp.cdc.gov/pub/Health_Statistics/NCHS/
-                         datalinkage/linked_mortality/NHANES_", 
+  urls <- c(urls, paste0("https://ftp.cdc.gov/pub/Health_Statistics/",
+                         "NCHS/datalinkage/linked_mortality/NHANES_", 
                          mortality_data_year, "_MORT_2019_PUBLIC.dat"))
 }
-
+# Download *.dat selected to the .data_sets/
 for (url in urls) {
-  if(!file.exists(here(".data_sets/", basename(url)))) {                # Only proceeds if file(s) is/are not already in the .data_sets/ directory.
+  # Only proceeds if file(s) is/are not already in the .data_sets/ directory.
+  if(!file.exists(here(".data_sets/", basename(url)))) {                
     message("Downloading ", basename(url),"...")
-    url |> download.file(destfile = here(".data_sets", basename(url)),  # Downloading all selected mortality years to .data_sets/ directory.
-                         method = "wget")          # Change method depending on you operating system (ex: method = "libcurl")
+    # Downloading all selected mortality years to .data_sets/ directory.
+    download.file(url, destfile = here(".data_sets", basename(url)),   
+                         # Change method depending on your operating system
+                         method = "wget")       # Linux
+                         #method = "curl")      # Mac
+                         #method = "libcurl")   # Windows
+                         
   }
 } 
 ```
@@ -198,9 +218,14 @@ dsn <- read_fwf(file=srvyin,
 ```{r}
 ############# use code book to explain what each object means
 dsn |> head()
+```
 
+
+```{r}
 dsn |> visdat::vis_dat() # All data values are of class integer
+```
 
+```{r}
 # Summary table of missingness
 dsn |> summarise(across(
   everything(), ~ sum(is.na(.x)))) |> 
@@ -209,16 +234,20 @@ dsn |> summarise(across(
                values_to = "n_missing") |> 
   mutate(percent_missing = n_missing/ nrow({{dsn}}) * 100) |> 
   arrange(-n_missing)
+```
 
-
+```{r}
 dsn |> inspectdf::inspect_num()
+```
 
+```{r}
 dsn |> inspectdf::inspect_num() |> 
   inspectdf::show_plot()
+```
 
-
-# Data merging ----
-# Merge all data sets by Sequence Number (SEQN)
+# Data merging
+Merge all data sets by Sequence Number (SEQN)
+```{r}
 nhanes_merged <- demo |>
   full_join(diet, by = "SEQN") |>
   full_join(bpx,  by = "SEQN") |>
@@ -227,9 +256,10 @@ nhanes_merged <- demo |>
   full_join(hdl,  by = "SEQN") |>
   full_join(trig, by = "SEQN") |>
   full_join(bpq,  by = "SEQN")
+```
 
- 
-# Select and rename columns
+Select and rename columns
+```{r}
 nhanes_predictors <- nhanes_merged |> 
   select(
     SEQN = SEQN,
@@ -249,7 +279,9 @@ nhanes_predictors <- nhanes_merged |>
   )
 
 nhanes_predictors |> head()
+```
 
+```{r}
 # renaming seqn to SEQN to match NHANES
 dsn_rename <- dsn |> 
   rename(SEQN = seqn)
@@ -269,13 +301,14 @@ identical(
 #rm(list = ls()[!ls() %in% "merged_df"]) 
 
 
+```
 
-# Selection criteria ----
-# based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
-# Index: https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404
+**Selection criteria**
+based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
+Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
 
-# "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
-
+"Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
+```{r}
 mets_df <- nhanes_predictors |> 
   mutate(
          # "(1) Elevated waist circumference*†	
@@ -386,7 +419,7 @@ insted of doing this summary that's hard to see. make a box/violin plot. to bett
 summary(mets_df)
 ```
 
-Comparing the hole set to the comforted MetS set
+Comparing the hole set to the MetS set
 
 Hole set
 ```{r}
@@ -396,7 +429,7 @@ nhanes_predictors |> select(
     inspectdf::show_plot()
 ```
 
-MetS set
+MetS set (All participants meet the ATP III criteria for metabolic syndrome)
 ```{r}
 mets_df |> select(
   !c(SEQN, n_criteria)) |> 
@@ -406,39 +439,49 @@ mets_df |> select(
 
 
 ```{r}
-
 # check classes
 mets_df |> visdat::vis_dat()
-
-
-# Missingness----
+```
+# Missingness
+```{r}
 # *** logical objects ***
-# I will be excluding Missing data for replication of the study
+# I will be excluding Missing data to replication the study
 mets_df |> select(
   ends_with("_check")) |> 
   inspectdf::inspect_cat() |> 
   inspectdf::show_plot()
+```
 
+```{r}
 mets_df$glu_check |> janitor::tabyl() # glu_check has more missing then FALSE
+```
 
+```{r}
 mets_df$hbp_check |> janitor::tabyl() # hbp_check has more missing then FALSE
+```
 
+```{r}
 mets_df$trig_check |> janitor::tabyl() # trig_check has 25.23% missing data
+```
 
-
+```{r}
 # *** factor objects ***
 mets_df |> select(
   !ends_with("_check")) |> 
   inspectdf::inspect_cat() |> 
   inspectdf::show_plot()
-
-mets_df$education |> janitor::tabyl() # 0.83% of subset missing
-
-mets_df$prescription_for_HBP |> janitor::tabyl() # 40.78% of subset missing
+```
+education has 0.83% of it's data missing
+```{r}
+mets_df$education |> janitor::tabyl()
 ```
 
+prescription_for_HBP has 40.78% of it's data missing
 ```{r}
-# table of missingness for numeric objects
+mets_df$prescription_for_HBP |> janitor::tabyl()
+```
+table of missingness for numeric objects
+```{r}
 mets_df |> 
   select(where(is.numeric) & !c(SEQN, n_criteria)) |> 
   summarise(across(everything(), ~ sum(is.na(.x)))) |> 
@@ -449,10 +492,9 @@ mets_df |>
            (n_missing / nrow(mets_df) * 100) |> 
            round(2)) |> 
   arrange(-n_missing)
+```
 
-
-
-
-# Remember that ages greater than or equal to 80 are set to 80
+ages greater than or equal to 80 are set to 80
+```{r}
 hist(mets_df$age)
 ```
