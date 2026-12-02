@@ -7,10 +7,13 @@ Osayi Akhigbe
 
 ### What is this project
 
-Replication: 
+**Replication:**
 
 Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018 <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
 
+Analysis is preformed only on complete observations. (Complete Case Analysis)
+
+- The standard missing treatment. But can introduce bias when the data isn't missing completely at random (MCAR) 
 
 ### Packages used
 
@@ -49,13 +52,14 @@ nhanes_data_grab <- function(object, df) {
 }
 ```
 
-# Data used
+### Data used
 
-### **CDC NHANES**
+### *CDC NHANES*
 
 The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
 
-`Data from NHANES 1999-2016 will be included later`
+**Data from NHANES 1999-2016 will be included later**
+
 Create directory (hidden for Unix and git) to store all downloaded data sets
 ```{r}
 dir.create(here(".data_sets"), showWarnings = FALSE)
@@ -135,7 +139,7 @@ trig <- nhanes_data_grab("trig", "TRIGLY_J")  # LDL not needed for MetS
 bpq <- nhanes_data_grab("bpq", "BPQ_J")
 ```
 
-### **CDC Public-use mortality files from National Death Index**
+### *CDC Public-use mortality files from National Death Index*
 
 <https://www.cdc.gov/nchs/linked-data/mortality-files/index.html>
 
@@ -158,7 +162,10 @@ for (mortality_data_year in mortality_data_years) {
                          "NCHS/datalinkage/linked_mortality/NHANES_", 
                          mortality_data_year, "_MORT_2019_PUBLIC.dat"))
 }
-# Download *.dat selected to the .data_sets/
+
+########### Move download method out here
+
+# Download *.dat selected to .data_sets/
 for (url in urls) {
   # Only proceeds if file(s) is/are not already in the .data_sets/ directory.
   if(!file.exists(here(".data_sets/", basename(url)))) {                
@@ -215,15 +222,99 @@ dsn <- read_fwf(file=srvyin,
 
 ```
 
+ 
+data header
 ```{r}
-############# use code book to explain what each object means
 dsn |> head()
 ```
+### *What do the variables mean?*
+### **look for Mortality (all-cause, CVD-specific)**
+`SEQN` - Participant identification number. lines up with nhanes `SEQN`. congruent numbers are the same participant.
+
+`eligstat` - Eligibility status for mortality follow-up. 
+
+- `ineligible = 0`, `eligible = 1`.
+- **needs change to factor**
+
+`MORTSTAT` - participants final determination of vital status. (assumptions are based on weather they link to the NDI). 
+
+- if `MORTSTAT = 0` then `eligstat = 1` and the participant is assumed alive.
+
+- if `MORTSTAT = 1` then `eligstat = 1` and the participant is considered deceased . 
+
+
+- if `MORTSTAT = NA` then `eligstat = 0`.
+- **needs change to factor**
+
+`ucod_leading` - underlying cause of death.................
+
+`permth_int` - "Number of Person Months of Follow-up from NHANES interview date"
+
+`permth_exm` - "Number of Person Months of Follow-up from NHANES Mobile Examination Center (MEC) date"
+
+**"Hypertension Flag from Multiple Cause of Death (MCOD):"**
+
+`diabetes` - 
+
+`hyperten` - 
 
 
 ```{r}
-dsn |> visdat::vis_dat() # All data values are of class integer
+dsn |> names()
 ```
+
+
+All data values are of class integer
+```{r}
+dsn |> visdat::vis_dat()
+```
+```{r}
+dsn |> inspectdf::inspect_num() |> 
+  inspectdf::show_plot()
+```
+
+How many unique values are there for each object?
+
+looks like all but permth_int and permth_exm are factors
+```{r}
+dsn |> summarise(
+  across(everything(), 
+         ~ .x |> unique() |> length())) |> 
+  pivot_longer(everything(),
+               names_to = "var",
+               values_to = "unique_values")
+
+```
+change many of these into factors
+
+
+```{r}
+dsn_class_fix <- dsn |> mutate(.keep = "none",
+              SEQN = seqn,
+              eligstat = factor(eligstat),#, levels = c(1, 0), labels = c("eligible", "ineligible")),
+              mortstat = factor(mortstat),
+              ucod_leading = factor(ucod_leading),
+              diabetes = factor(diabetes),
+              hyperten = factor(hyperten),
+              permth_int = permth_int,
+              permth_exm = permth_exm)
+
+dsn_class_fix |> inspectdf::inspect_cat() |> inspectdf::show_plot()
+```
+
+
+```{r}
+
+```
+
+
+
+
+
+1. change many of these into factors
+
+2. show another inspect_num after the change
+
 
 ```{r}
 # Summary table of missingness
@@ -240,13 +331,10 @@ dsn |> summarise(across(
 dsn |> inspectdf::inspect_num()
 ```
 
-```{r}
-dsn |> inspectdf::inspect_num() |> 
-  inspectdf::show_plot()
-```
+
 
 # Data merging
-Merge all data sets by Sequence Number (SEQN)
+Merge all data sets by Sequence Number (SEQN) or Participant identification number
 ```{r}
 nhanes_merged <- demo |>
   full_join(diet, by = "SEQN") |>
@@ -375,7 +463,7 @@ janitor::tabyl(mets_df, n_criteria) |>
   select(n) |> colSums() == mets_df |> count()
 
 
-# Check all criteria in spread sheet
+# Check all criteria for in spread sheet
 mets_df |> filter(sex == "Female") |> 
   select(sex, waist_circumference, waist_check) |> 
   arrange(waist_circumference) |> view()
@@ -400,24 +488,9 @@ summary(nhanes_predictors$waist_circumference)
 
 
 **numeric**
-
-# make a summary table showing all the min values and compar them to MetS criteria. this will conferm that the filtering worked as intended.
-```{r}
-# group by sex for both waist_check and hdl_check
-
-# min and max values of basic checks for triglycerides, glucose
-mets_df |> select(triglycerides, glucose) |> 
-summarise(across(everything(), ~ min(.x, na.rm = TRUE), .names = "min_{.col}"),
-          across(everything(), ~ max(.x, na.rm = TRUE), .names = "max_{.col}"))
-
-# HBP needs a better check...
-
-```
-
-insted of doing this summary that's hard to see. make a box/violin plot. to better show the outliers and visualize the data.
-```{r}
-summary(mets_df)
-```
+# looks good
+# but
+# check all filtered observations that have data out of range for 1 criteria. this will conferm that the filtering worked as intended.
 
 Comparing the hole set to the MetS set
 
@@ -430,12 +503,37 @@ nhanes_predictors |> select(
 ```
 
 MetS set (All participants meet the ATP III criteria for metabolic syndrome)
+
+There is a heavy right skew for glucose, triglycerides and dietary_fiber
 ```{r}
 mets_df |> select(
   !c(SEQN, n_criteria)) |> 
   inspectdf::inspect_num() |> 
   inspectdf::show_plot()
 ```
+
+
+
+# scrap this
+```{r}
+# group by sex for both waist_check and hdl_check
+
+# min and max values of basic checks for triglycerides, glucose
+#mets_df |> select(triglycerides, glucose) |> 
+#summarise(across(everything(), ~ min(.x, na.rm = TRUE), .names = "min_{.col}"),
+#          across(everything(), ~ max(.x, na.rm = TRUE), .names = "max_{.col}")) |> 
+#  pivot_longer(everything(),
+#               values_to = "min_and_max")
+
+# HBP needs a better check...
+
+```
+
+insted of doing this summary that's hard to see. make a box/violin plot. to better show the outliers and visualize the data.
+```{r}
+summary(mets_df)
+```
+
 
 
 ```{r}
