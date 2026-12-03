@@ -35,19 +35,17 @@ pacman::p_load(                                 # loads the following packages. 
 
 
 ######Probably should hide this chunk
-
+Function to download and save nhanes data frames if not already downloaded.
 ```{r}
-# Creating function to download and save nhanes data frames if not already downloaded.
-nhanes_data_grab <- function(object, df) {
-  if(file.exists(here(".data_sets", paste0(object, ".rds")))) {  # if file *.rds exists 
-    #message("Loaded ", df,"...")                   ######### message probably not needed?
-    readRDS(here(".data_sets", paste0(object, ".rds")))          # load *.rds 
+nhanes_data_grab <- function(file_name, df) {
+  if(file.exists(here(".data_sets", paste0(file_name, ".rds")))) {  # if file *.rds exists 
+    message("Loaded ", df,"...")                   ######### message probably not needed?
+    readRDS(here(".data_sets", paste0(file_name, ".rds")))          # load *.rds 
 } else {
     message("Downloading ", df,"...")
-    download <- nhanes(df)   # Download data frame
-    download |> saveRDS(here(
-      ".data_sets/", paste0(object, ".rds")))  # Save data frame to disk in hidden folder
-    download
+    nhanes(df) |>     # Download data frame
+      saveRDS(here(
+      ".data_sets/", paste0(file_name, ".rds")))  # Save data frame to disk in hidden folder
   }
 }
 ```
@@ -62,7 +60,9 @@ The Data comes from The National Health and Nutrition Examination Survey (NHANES
 
 Create directory (hidden for Unix and git) to store all downloaded data sets
 ```{r}
-dir.create(here(".data_sets"), showWarnings = FALSE)
+if (!here(".data_sets") |> file.exists()) {
+  dir.create(here(".data_sets"))
+} 
 ```
 
 **DEMO_J from Demographics for age, sex, race, income, sample weights**
@@ -149,6 +149,13 @@ Participants included in the Public-use mortality files are all adults
 
 "regarding vital status was not perturbed."
 
+
+
+################ need to include smoking and drinking covariates
+
+
+
+
 **Download Mortality data**
 
 ```{r}
@@ -176,7 +183,6 @@ for (url in urls) {
                          method = "wget")       # Linux
                          #method = "curl")      # Mac
                          #method = "libcurl")   # Windows
-                         
   }
 } 
 ```
@@ -229,6 +235,15 @@ dsn |> head()
 ```
 ### *What do the variables mean?*
 ### **look for Mortality (all-cause, CVD-specific)**
+
+
+Public-use Linked Mortality Files
+<https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-file-description.pdf>
+
+Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Linked Mortality Files
+<https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-files-data-dictionary.pdf>
+
+
 `SEQN` - Participant identification number. lines up with nhanes `SEQN`. congruent numbers are the same participant.
 
 `eligstat` - Eligibility status for mortality follow-up. 
@@ -242,19 +257,35 @@ dsn |> head()
 
 - if `MORTSTAT = 1` then `eligstat = 1` and the participant is considered deceased . 
 
-
 - if `MORTSTAT = NA` then `eligstat = 0`.
 - **needs change to factor**
 
-`ucod_leading` - underlying cause of death.................
+`ucod_leading` - underlying cause of death
+
+- if `ucod_leading = 1` Diseases of heart
+
+- if `ucod_leading = 2` Malignant neoplasms
+
+- if `ucod_leading = 3` Chronic lower respiratory diseases
+###################......
+
+- **needs change to factorfactor**
 
 `permth_int` - "Number of Person Months of Follow-up from NHANES interview date"
 
 `permth_exm` - "Number of Person Months of Follow-up from NHANES Mobile Examination Center (MEC) date"
 
+
 **"Hypertension Flag from Multiple Cause of Death (MCOD):"**
 
-`diabetes` - 
+`diabetes` - "The flag variable was coded a 1 if specific ICD codes were found in any one of the 20 contributing or multiple causes of death fields."
+
+- if `diabetes = 0` then diabetes is not listed as a multiple cause of death (No)
+
+- if `diabetes = 1` then diabetes is listed as a multiple cause of death (Yes)
+
+- if `diabetes = NA` then assumed alive, age < 18 or MCOD not available
+
 
 `hyperten` - 
 
@@ -279,7 +310,7 @@ looks like all but permth_int and permth_exm are factors
 ```{r}
 dsn |> summarise(
   across(everything(), 
-         ~ .x |> unique() |> length())) |> 
+         ~ .x |> n_distinct())) |> 
   pivot_longer(everything(),
                names_to = "var",
                values_to = "unique_values")
@@ -287,28 +318,53 @@ dsn |> summarise(
 ```
 change many of these into factors
 
-
 ```{r}
-dsn_class_fix <- dsn |> mutate(.keep = "none",
-              SEQN = seqn,
-              eligstat = factor(eligstat),#, levels = c(1, 0), labels = c("eligible", "ineligible")),
-              mortstat = factor(mortstat),
-              ucod_leading = factor(ucod_leading),
-              diabetes = factor(diabetes),
-              hyperten = factor(hyperten),
-              permth_int = permth_int,
-              permth_exm = permth_exm)
-
+dsn_class_fix <- dsn |> 
+  mutate(.keep = "none",
+         SEQN = seqn,
+         eligstat = factor(eligstat, 
+                           levels = c(1, 2, 3), 
+                           labels = c("eligible", 
+                                      "not available (child)", 
+                                      "ineligible")),
+         mortstat = factor(mortstat,
+                           levels = c(0, 1),
+                           labels = c("Assumed alive", 
+                                      "Assumed deceased")),
+         ucod_leading = factor(ucod_leading,
+                               levels = c(1:10),
+                               labels = c("Diseases of heart",
+                                          "Malignant neoplasms",
+                                          "Chronic lower respiratory diseases",
+                                          "Accidents (unintentional)",
+                                          "Cerebrovascular diseases",
+                                          "Alzheimer’s disease",
+                                          "Diabetes mellitus",
+                                          "Influenza and pneumonia",
+                                          "Nephritis, nephrotic syndrome and nephrosis",
+                                          "All other causes (residual)")),
+         diabetes = factor(diabetes,
+                           levels = c(0, 1),
+                           labels = c("No", "Yes")),
+         hyperten = factor(hyperten,
+                           levels = c(0, 1),
+                           labels = c("No", "Yes")),
+         permth_int = permth_int,
+         permth_exm = permth_exm
+  )
 dsn_class_fix |> inspectdf::inspect_cat() |> inspectdf::show_plot()
 ```
+# Need the rest of the years for more data
 
-
+show factors Without NA's to better see the groups
 ```{r}
+dsn_class_fix |> na.omit() |> inspectdf::inspect_cat() |> inspectdf::show_plot()
 
 ```
 
-
-
+```{r}
+dsn_class_fix |> select(!SEQN) |> inspectdf::inspect_num() |> inspectdf::show_plot()
+```
 
 
 1. change many of these into factors
