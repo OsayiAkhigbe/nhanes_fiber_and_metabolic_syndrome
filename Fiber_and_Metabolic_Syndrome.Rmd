@@ -15,14 +15,16 @@ Analysis is preformed only on complete observations. (Complete Case Analysis)
 
 - The standard missing treatment. But can introduce bias when the data isn't missing completely at random (MCAR) 
 
+- Large potions of data missing for several variables. Overcome by large sample.
+
 ### Packages used
 
 ```{r message=FALSE}
 if(!require(pacman)) install.packages("pacman") # installs pacman if not yet installed
 pacman::p_load(                                 # loads the following packages. Auto installs missing packages.
   nhanesA, 
-  survey,        # Needed for the survey weighted moldes
-  #mice,         # May do some sensitivity analysis at the end to compare results
+  survey,   # Needed for the survey weighted moldes
+  #mice,    # I might do some sensitivity analysis at the end to compare results
   tidyverse, 
   here,
   # installed but called with ::
@@ -33,22 +35,6 @@ pacman::p_load(                                 # loads the following packages. 
 ```
 
 
-
-######Probably should hide this chunk
-Function to download and save nhanes data frames if not already downloaded.
-```{r}
-nhanes_data_grab <- function(file_name, df) {
-  if(file.exists(here(".data_sets", paste0(file_name, ".rds")))) {  # if file *.rds exists 
-    message("Loaded ", df,"...")                   ######### message probably not needed?
-    readRDS(here(".data_sets", paste0(file_name, ".rds")))          # load *.rds 
-} else {
-    message("Downloading ", df,"...")
-    nhanes(df) |>     # Download data frame
-      saveRDS(here(
-      ".data_sets/", paste0(file_name, ".rds")))  # Save data frame to disk in hidden folder
-  }
-}
-```
 
 ### Data used
 
@@ -65,7 +51,24 @@ if (!here(".data_sets") |> file.exists()) {
 } 
 ```
 
-**DEMO_J from Demographics for age, sex, race, income, sample weights**
+
+Function to download and save nhanes data frames if not already downloaded.
+```{r}
+nhanes_data_grab <- function(file_name, codebook) {
+  if(file.exists(here(".data_sets", paste0(file_name, ".rds")))) {  # if file given .rds exists 
+    #message("Loaded ", codebook,"...")                     ######### message probably not needed?
+    readRDS(here(".data_sets", paste0(file_name, ".rds")))          # load given .rds 
+} else {
+    message("Downloading ", codebook,"...")
+    nhanes(codebook) |>     # Download data frame
+      saveRDS(here(         # Save data frame to disk in hidden folder
+      ".data_sets/", paste0(file_name, ".rds")))  
+  }
+}
+```
+# Need to add the resat of the covariates
+
+**DEMO_J from Demographics data for age, sex, race, income, sample weights**
 
 - **`age` object name is `RIDAGEYR`** ("Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age.")
 
@@ -75,10 +78,20 @@ if (!here(".data_sets") |> file.exists()) {
 
 - **`poverty_income_ratio` object name is `INDFMPIR`** ("Ratio of family income to poverty")
 
+  grouping: 
+  
+    poor (<1.0) 
+    
+    nearly poor (1.0–1.9) 
+    
+    middle income (2.0–3.9)
+    
+    high income (≥4.0)
+
 - **`education` object name is `DMDEDUC2`** ((age 20+) "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?")
 
 ```{r}
-demo <- nhanes_data_grab("demo", "DEMO_J")
+demo <- nhanes_data_grab("demo", paste0("DEMO_", LETTERS[10]))
 ```
 
 **DR1TOT_J from Dietary Interview for Total Nutrient Intakes, Day 1**
@@ -404,7 +417,7 @@ nhanes_merged <- demo |>
 
 Select and rename columns
 ```{r}
-nhanes_predictors <- nhanes_merged |> 
+nhanes_selected_predictors <- nhanes_merged |> 
   select(
     SEQN = SEQN,
     age = RIDAGEYR,
@@ -422,8 +435,24 @@ nhanes_predictors <- nhanes_merged |>
     prescription_for_HBP = BPQ050A
   )
 
-nhanes_predictors |> head()
+nhanes_selected_predictors |> head()
 ```
+Check nhanes_selected_predictors classifications
+```{r}
+nhanes_selected_predictors |> visdat::vis_dat()
+```
+
+
+reclassify nhanes_selected_predictors
+```{r}
+ nhanes_selected_predictors |> 
+  mutate(poverty_cat = 
+           case_when(
+             poverty_income_ratio < 1 ~ "poor",
+             TRUE ~ "other")) |> 
+  janitor::tabyl(poverty_cat)
+```
+
 
 ```{r}
 # renaming seqn to SEQN to match NHANES
@@ -431,12 +460,12 @@ dsn_rename <- dsn |>
   rename(SEQN = seqn)
 
 # Merge nhanes and mortality data frames
-merged_df <- nhanes_predictors |> 
+merged_df <- nhanes_selected_predictors |> 
   full_join(dsn_rename, by = "SEQN")
 
 # checking merges were done correctly
 identical(
-  c(nhanes_predictors |> names(),                 # columb names of nhanes_predictors + dsn_rename
+  c(nhanes_selected_predictors |> names(),        # columb names of nhanes_selected_predictors + dsn_rename
     dsn_rename |> select(!"SEQN") |>  names()),   # removing extra SEQN
   merged_df |> names())                           # identical to merged_df
 
@@ -453,14 +482,13 @@ Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
 
 "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
 ```{r}
-mets_df <- nhanes_predictors |> 
+mets_df <- nhanes_selected_predictors |> 
   mutate(
          # "(1) Elevated waist circumference*†	
          # ≥102 cm (≥40 inches) in men
          # ≥88 cm (≥35 inches) in women"
-         waist_check = #(age >= 18) |
-                      (sex == "Male" & waist_circumference >= 102) |
-                      (sex == "Female" & waist_circumference >= 88),
+         waist_check = (sex == "Male" & waist_circumference >= 102) |
+                       (sex == "Female" & waist_circumference >= 88),
          
          # "(2) Elevated triglycerides	
          # ≥150 mg/dL (1.7 mmol/L)
@@ -474,7 +502,7 @@ mets_df <- nhanes_predictors |>
          # or
          # On drug treatment for reduced HDL-C‡" ################# ?not recorded or can't find?
          hdl_check = (sex == "Male" & hdl_cholesterol < 40) |
-                    (sex == "Female" & hdl_cholesterol < 50),
+                     (sex == "Female" & hdl_cholesterol < 50),
          
          # "(4) Elevated blood pressure	
          # ≥130 mm Hg systolic blood pressure
@@ -530,16 +558,6 @@ mets_df |> select(
   systolic_BP, diastolic_BP, prescription_for_HBP, hbp_check) |> 
   arrange(hbp_check) |> view()
 
-
-
-# Meets MetS criteria
-mets_df$waist_circumference |> hist()
-summary(mets_df$waist_circumference)
-
-# Hole data set
-nhanes_predictors$waist_circumference |> hist()
-summary(nhanes_predictors$waist_circumference)
-
 ```
 
 
@@ -552,7 +570,7 @@ Comparing the hole set to the MetS set
 
 Hole set
 ```{r}
-nhanes_predictors |> select(
+nhanes_selected_predictors |> select(
   !c(SEQN)) |> 
     inspectdf::inspect_num() |> 
     inspectdf::show_plot()
@@ -569,26 +587,17 @@ mets_df |> select(
 ```
 
 
+# change poverty_Income_ratio class to function
 
-# scrap this
-```{r}
-# group by sex for both waist_check and hdl_check
-
-# min and max values of basic checks for triglycerides, glucose
-#mets_df |> select(triglycerides, glucose) |> 
-#summarise(across(everything(), ~ min(.x, na.rm = TRUE), .names = "min_{.col}"),
-#          across(everything(), ~ max(.x, na.rm = TRUE), .names = "max_{.col}")) |> 
-#  pivot_longer(everything(),
-#               values_to = "min_and_max")
-
-# HBP needs a better check...
-
-```
-
-insted of doing this summary that's hard to see. make a box/violin plot. to better show the outliers and visualize the data.
-```{r}
-summary(mets_df)
-```
+  grouping: 
+  
+    poor (<1.0) 
+    
+    nearly poor (1.0–1.9) 
+    
+    middle income (2.0–3.9)
+    
+    high income (≥4.0)
 
 
 
@@ -596,6 +605,7 @@ summary(mets_df)
 # check classes
 mets_df |> visdat::vis_dat()
 ```
+
 # Missingness
 ```{r}
 # *** logical objects ***
