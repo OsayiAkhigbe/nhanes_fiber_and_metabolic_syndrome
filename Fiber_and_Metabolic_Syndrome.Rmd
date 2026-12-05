@@ -164,7 +164,7 @@ Participants included in the Public-use mortality files are all adults
 
 
 
-################ need to include smoking and drinking covariates
+################need to include smoking and drinking covariates
 
 
 
@@ -275,14 +275,15 @@ Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Li
 
 `ucod_leading` - underlying cause of death
 
-- if `ucod_leading = 1` Diseases of heart
+- if `ucod_leading = 1` **Diseases of heart**
 
 - if `ucod_leading = 2` Malignant neoplasms
 
 - if `ucod_leading = 3` Chronic lower respiratory diseases
+
 ###################......
 
-- **needs change to factorfactor**
+- **needs change to factor**
 
 `permth_int` - "Number of Person Months of Follow-up from NHANES interview date"
 
@@ -333,37 +334,43 @@ change many of these into factors
 
 ```{r}
 dsn_class_fix <- dsn |> 
-  mutate(.keep = "none",
-         SEQN = seqn,
-         eligstat = factor(eligstat, 
-                           levels = c(1, 2, 3), 
-                           labels = c("eligible", 
-                                      "not available (child)", 
-                                      "ineligible")),
-         mortstat = factor(mortstat,
-                           levels = c(0, 1),
-                           labels = c("Assumed alive", 
-                                      "Assumed deceased")),
-         ucod_leading = factor(ucod_leading,
-                               levels = c(1:10),
-                               labels = c("Diseases of heart",
-                                          "Malignant neoplasms",
-                                          "Chronic lower respiratory diseases",
-                                          "Accidents (unintentional)",
-                                          "Cerebrovascular diseases",
-                                          "Alzheimer’s disease",
-                                          "Diabetes mellitus",
-                                          "Influenza and pneumonia",
-                                          "Nephritis, nephrotic syndrome and nephrosis",
-                                          "All other causes (residual)")),
-         diabetes = factor(diabetes,
-                           levels = c(0, 1),
-                           labels = c("No", "Yes")),
-         hyperten = factor(hyperten,
-                           levels = c(0, 1),
-                           labels = c("No", "Yes")),
-         permth_int = permth_int,
-         permth_exm = permth_exm
+  mutate(
+    .keep = "none",
+    SEQN = seqn,
+    eligstat = 
+      factor(eligstat, 
+             levels = c(1, 2, 3), 
+             labels = c("eligible", 
+                        "not available (child)", 
+                        "ineligible")),
+    mortstat = 
+      factor(mortstat,
+             levels = c(0, 1),
+             labels = c("Assumed alive", 
+                        "Assumed deceased")),
+    ucod_leading = 
+      factor(ucod_leading,
+             levels = c(1:10),
+             labels = c("Diseases of heart",
+                        "Malignant neoplasms",
+                        "Chronic lower respiratory diseases",
+                        "Accidents (unintentional)",
+                        "Cerebrovascular diseases",
+                        "Alzheimer’s disease",
+                        "Diabetes mellitus",
+                        "Influenza and pneumonia",
+                        "Nephritis, nephrotic syndrome and nephrosis",
+                        "All other causes (residual)")),
+    diabetes = 
+      factor(diabetes,
+             levels = c(0, 1),
+             labels = c("No", "Yes")),
+    hyperten = 
+      factor(hyperten,
+             levels = c(0, 1),
+             labels = c("No", "Yes")),
+    permth_int = permth_int,
+    permth_exm = permth_exm
   )
 dsn_class_fix |> inspectdf::inspect_cat() |> inspectdf::show_plot()
 ```
@@ -417,7 +424,7 @@ nhanes_merged <- demo |>
 
 Select and rename columns
 ```{r}
-nhanes_selected_predictors <- nhanes_merged |> 
+nhanes_selected <- nhanes_merged |> 
   select(
     SEQN = SEQN,
     age = RIDAGEYR,
@@ -435,46 +442,118 @@ nhanes_selected_predictors <- nhanes_merged |>
     prescription_for_HBP = BPQ050A
   )
 
-nhanes_selected_predictors |> head()
+nhanes_selected |> head()
 ```
-Check nhanes_selected_predictors classifications
+Check nhanes_selected classifications
 ```{r}
-nhanes_selected_predictors |> visdat::vis_dat()
+nhanes_selected |> visdat::vis_dat()
 ```
-
-
-reclassify nhanes_selected_predictors
+# Fiber Tertiles
+##################### is this rounded before cat?
+reclassify nhanes_selected
 ```{r}
- nhanes_selected_predictors |> 
+nhanes_selected <- nhanes_selected |> 
   mutate(poverty_cat = 
            case_when(
              poverty_income_ratio < 1 ~ "poor",
-             TRUE ~ "other")) |> 
-  janitor::tabyl(poverty_cat)
+             poverty_income_ratio >= 1 & poverty_income_ratio <= 1.9 ~ "nearly poor",
+             poverty_income_ratio > 1.9 & poverty_income_ratio <= 3.9 ~ "middle income",
+             poverty_income_ratio >= 4 ~ "high income"
+                    )
+        )
+
+janitor::tabyl(nhanes_selected, poverty_cat)
+```
+Fiber Tertile (NOT GOOD) tertiles must be equal sized
+```{r}
+nhanes_selected |> 
+  mutate(fiber_tertile_test = 
+           case_when(
+             dietary_fiber >=  0.00 & dietary_fiber <= 11.29 ~ "Tertile1",
+             dietary_fiber >= 11.30 & dietary_fiber <= 17.49 ~ "Tertile2",
+             dietary_fiber >= 17.50 & dietary_fiber <= 80.00 ~ "Tertile3"
+                    )
+        ) |> janitor::tabyl(fiber_tertile_test)
+```
+To make the tertiles equal sized
+I don't think this is going to work like this
+```{r}
+## sorts from small to large fiber
+#fiber_sorted <- nhanes_selected$dietary_fiber |> sort()
+#
+## end of first Tertile (first 33.33% of the data)
+#Tertile <- sum(!is.na(nhanes_selected$dietary_fiber))/3
+#
+## Just making sure it makes sence
+#fiber_sorted[1:Tertile] |> view(n = Tertile)                    # starts at  0.0 ends at 10.0
+#fiber_sorted[Tertile:(Tertile * 2)] |> view(n = Tertile)        # starts at 10.0 ends at 17.0
+#fiber_sorted[(Tertile * 2):(Tertile * 3)] |> view(n = Tertile)  # starts at 17.0 ends at 93.4
+#
+## Making the Tertiles
+#nhanes_selected |> 
+#  mutate(fiber_tertile = 
+#           case_when(
+#             fiber_sorted[1:Tertile] ~ "Tertile1",
+#             TRUE ~ "other"
+#           ))
+#
 ```
 
+fiber tertiles
+using ntile from dplyr
+```{r}
+# add tertiles to nhanes_selected
+nhanes_selected <- nhanes_selected |> 
+  mutate(
+    # split dietary_fiber into 3 equal sized sets
+    fiber_tertiles = dietary_fiber |> ntile(3),  
+    
+    # change name 
+    fiber_tertiles = 
+      factor(fiber_tertiles, 
+             levels = c(1, 2, 3), 
+             labels = c("Tertile1", 
+                        "Tertile2", 
+                        "Tertile3"))
+ )
 
+janitor::tabyl(nhanes_selected, fiber_tertiles)
+```
+
+ranges of each tertiles
+```{r}
+nhanes_selected |> 
+  group_by(fiber_tertiles) |> 
+  summarise(min = min(dietary_fiber),
+            max = max(dietary_fiber)) |> 
+  ungroup()
+```
+
+Checking merges were done correctly
 ```{r}
 # renaming seqn to SEQN to match NHANES
 dsn_rename <- dsn |> 
   rename(SEQN = seqn)
 
 # Merge nhanes and mortality data frames
-merged_df <- nhanes_selected_predictors |> 
+merged_df <- nhanes_selected |> 
   full_join(dsn_rename, by = "SEQN")
 
 # checking merges were done correctly
 identical(
-  c(nhanes_selected_predictors |> names(),        # columb names of nhanes_selected_predictors + dsn_rename
+  c(nhanes_selected |> names(),        # columb names of nhanes_selected + dsn_rename
     dsn_rename |> select(!"SEQN") |>  names()),   # removing extra SEQN
   merged_df |> names())                           # identical to merged_df
 
+```
+
 
 # Clean up Environment
-#rm(list = ls()[!ls() %in% "merged_df"]) 
-
-
+```{r}
+# rm(list = ls()[!ls() %in% c("merged_df", "dsn_class_fix", "nhanes_selected")]) 
 ```
+
+
 
 **Selection criteria**
 based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
@@ -482,55 +561,58 @@ Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
 
 "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
 ```{r}
-mets_df <- nhanes_selected_predictors |> 
+mets_df <- nhanes_selected |> 
   mutate(
-         # "(1) Elevated waist circumference*†	
-         # ≥102 cm (≥40 inches) in men
-         # ≥88 cm (≥35 inches) in women"
-         waist_check = (sex == "Male" & waist_circumference >= 102) |
-                       (sex == "Female" & waist_circumference >= 88),
-         
-         # "(2) Elevated triglycerides	
-         # ≥150 mg/dL (1.7 mmol/L)
-         # or
-         # On drug treatment for elevated triglycerides‡" ################# ?not recorded or can't find?
-         trig_check = triglycerides >= 150,
-         
-         # "(3) Reduced HDL-C	
-         # <40 mg/dL (1.03 mmol/L) in men
-         # <50 mg/dL (1.3 mmol/L) in women
-         # or
-         # On drug treatment for reduced HDL-C‡" ################# ?not recorded or can't find?
-         hdl_check = (sex == "Male" & hdl_cholesterol < 40) |
-                     (sex == "Female" & hdl_cholesterol < 50),
-         
-         # "(4) Elevated blood pressure	
-         # ≥130 mm Hg systolic blood pressure
-         # or
-         # ≥85 mm Hg diastolic blood pressure
-         # or
-         # On antihypertensive drug treatment in a patient with a history of hypertension"
-         hbp_check = (systolic_BP >= 130) | 
-                     (diastolic_BP >= 85) | 
-                     (prescription_for_HBP == "Yes"),  # If systolic_BP and diastolic_BP are both below the thresh but prescription_for_HBP is NA then hbp_check is also NA
-         
-         # "(5) Elevated fasting glucose	
-         # ≥100 mg/dL
-         # or
-         # On drug treatment for elevated glucose" ################# ?not recorded or can't find?
-         glu_check = glucose >= 100, 
-         
-         # "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
-         n_criteria = rowSums(
-           cbind(waist_check, 
-                 trig_check, 
-                 hdl_check,
-                 hbp_check, 
-                 glu_check), 
-           na.rm = TRUE)
-         
+    # "(1) Elevated waist circumference*†	
+    # ≥102 cm (≥40 inches) in men
+    # ≥88 cm (≥35 inches) in women"
+    waist_check = (sex == "Male" & waist_circumference >= 102) |
+                  (sex == "Female" & waist_circumference >= 88),
+    
+    # "(2) Elevated triglycerides	
+    # ≥150 mg/dL (1.7 mmol/L)
+    # or
+    # On drug treatment for elevated triglycerides‡" ################# ?not recorded or can't find?
+    trig_check = triglycerides >= 150,
+    
+    # "(3) Reduced HDL-C	
+    # <40 mg/dL (1.03 mmol/L) in men
+    # <50 mg/dL (1.3 mmol/L) in women
+    # or
+    # On drug treatment for reduced HDL-C‡" ################# ?not recorded or can't find?
+    hdl_check = (sex == "Male" & hdl_cholesterol < 40) |
+                (sex == "Female" & hdl_cholesterol < 50),
+    
+    # "(4) Elevated blood pressure	
+    # ≥130 mm Hg systolic blood pressure
+    # or
+    # ≥85 mm Hg diastolic blood pressure
+    # or
+    # On antihypertensive drug treatment in a patient with a history of hypertension"
+    hbp_check = (systolic_BP >= 130) | 
+                (diastolic_BP >= 85) | 
+                # If systolic_BP and diastolic_BP are both below the thresh but prescription_for_HBP is NA then hbp_check is also NA
+                (prescription_for_HBP == "Yes"),  
+    
+    # "(5) Elevated fasting glucose	
+    # ≥100 mg/dL
+    # or
+    # On drug treatment for elevated glucose" ################# ?not recorded or can't find?
+    glu_check = glucose >= 100, 
+    
+    # "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
+    n_criteria = rowSums(
+     cbind(waist_check, 
+           trig_check, 
+           hdl_check,
+           hbp_check, 
+           glu_check), 
+     na.rm = TRUE)
+    
   ) |> filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
 ```
+
+
 Making sure the new n_criteria variable makes sense
 ```{r}
 janitor::tabyl(mets_df, n_criteria) 
@@ -570,7 +652,7 @@ Comparing the hole set to the MetS set
 
 Hole set
 ```{r}
-nhanes_selected_predictors |> select(
+nhanes_selected |> select(
   !c(SEQN)) |> 
     inspectdf::inspect_num() |> 
     inspectdf::show_plot()
