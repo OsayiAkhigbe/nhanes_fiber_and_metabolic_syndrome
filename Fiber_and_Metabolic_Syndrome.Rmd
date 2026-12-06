@@ -20,8 +20,8 @@ Analysis is preformed only on complete observations. (Complete Case Analysis)
 ### Packages used
 
 ```{r message=FALSE}
-if(!require(pacman)) install.packages("pacman") # installs pacman if not yet installed
-pacman::p_load(                                 # loads the following packages. Auto installs missing packages.
+if (!require("pacman")) install.packages("pacman") # installs pacman if not yet installed
+pacman::p_load(                                    # loads the following packages. Auto installs missing packages.
   nhanesA, 
   survey,   # Needed for the survey weighted moldes
   #mice,    # I might do some sensitivity analysis at the end to compare results
@@ -36,11 +36,11 @@ pacman::p_load(                                 # loads the following packages. 
 
 
 
-### Data used
-
-### *CDC NHANES*
+### CDC NHANES Data used
 
 The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
+
+################describe what HNANES is...
 
 **Data from NHANES 1999-2016 will be included later**
 
@@ -66,85 +66,108 @@ nhanes_data_grab <- function(file_name, codebook) {
   }
 }
 ```
-# Need to add the resat of the covariates
 
-**DEMO_J from Demographics data for age, sex, race, income, sample weights**
+**Study's predictor**
 
-- **`age` object name is `RIDAGEYR`** ("Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age.")
+Total Fiber intake (g/day) from data file `DR1TOT_[years]` in Dietary Interview
 
-- **`sex` object name is `RIAGENDR`** (Male or Female)
+let: `dietary_fiber` = `DR1TFIBE`
 
-- **`race` object name is `RIDRETH3`** ("This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans.")
+**Covariates:**
 
-- **`poverty_income_ratio` object name is `INDFMPIR`** ("Ratio of family income to poverty")
+**Dietary covariates included:**
 
-  grouping: 
+Energy (kcal) from `DR1TOT_[years]` in Dietary Interview (let: `energy` = `DR1TKCAL`)
+"Dietary Interview - Total Nutrient Intakes, First Day"
+
+
+- `total flavanones intake (mg)` 
+"(defined as the sum of hesperetin, naringenin, and eriodictyol from dietary sources, primarily citrus fruits like oranges and grapefruits)," 
+        
+- `total flavones intake (mg)` 
+"(defined as the sum of apigenin and luteolin from dietary sources, commonly found in vegetables such as parsley and celery)."
+
+```{r}
+diet <- nhanes_data_grab("diet", paest0("DR1TOT_", LETTERS[10])) 
+```
+
+**Health behavior covariates included:**
+
+- `smoking status` "(never, former, or current smoker)"
+	
+- `alcohol use` "(non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women)"
+	
+- `physical activity` "[assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)].physical activity [assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)]."
+
+
+**Demographic covariates included:**
+
+age, sex, race, poverty income ratio, Education, from `DEMO_[years]` in Demographics Data 
+
+- "Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age." (Let: `age` = `RIDAGEYR`)
+
+- Sex denotes Male or Female. (Let: `sex` = `RIAGENDR`)
+
+- Race is:"This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans." (Let: `race` = `RIDRETH3`)
+
+- poverty income ratio is the ratio of family income to poverty (Let: `poverty_income_ratio` = `INDFMPIR`)
+
+  Grouped by: 
   
-    poor (<1.0) 
+    - poor (<1.0) 
     
-    nearly poor (1.0–1.9) 
+    - nearly poor (1.0–1.9) 
     
-    middle income (2.0–3.9)
+    - middle income (2.0–3.9)
     
-    high income (≥4.0)
+    - high income (≥4.0)
 
-- **`education` object name is `DMDEDUC2`** ((age 20+) "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?")
-
+- Education for ages >= 20 "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?" (Let: `education` = `DMDEDUC2`)
 ```{r}
 demo <- nhanes_data_grab("demo", paste0("DEMO_", LETTERS[10]))
 ```
 
-**DR1TOT_J from Dietary Interview for Total Nutrient Intakes, Day 1**
 
-`dietary_fiber`(g/day) object name is `DR1TFIBE`
+**Clinical covariates included:**
 
-```{r}
-diet <- nhanes_data_grab("diet", "DR1TOT_J") 
-```
+Blood Pressure from `BPX_J` in Examination Data 
 
-**BPX_J from Examination Data Blood Pressure and Body Measures**
+- `systolic_BP`((1st rdg) mm Hg) object name is `BPXSY1`
 
-- `Systolic_BP`((1st rdg) mm Hg) object name is `BPXSY1`
-
-- `Diastolic`((1st rdg) mm Hg) object name is `BPXDI1`
-
+- `diastolic_BP`((1st rdg) mm Hg) object name is `BPXDI1`
 ```{r}
 bpx  <- nhanes_data_grab("bpx", "BPX_J")
 ```
 
-**BMX_J from Examination Data for waist circumference**
+Waist Circumference from `BMX_J` in Examination Data
 
 `Waist_circumference`(cm) object name is `BMXWAIST`
-
 ```{r}
 bmx  <- nhanes_data_grab("bmx", "BMX_J")
 ```
 
-**GLU_J from Laboratory Data for Plasma Fasting glucose** 
+Plasma Fasting glucose from `GLU_J` in Laboratory Data for 
 
 `glucose`(mg/dL) object name is `LBXGLU`
-
 ```{r}
 glu  <- nhanes_data_grab("glu", "GLU_J")
 ```
 
-**HDL_J from Laboratory Data for HDL Cholesterol** 
+HDL Cholesterol from `HDL_J` in Laboratory Data 
 
 `hdl_cholesterol`(mg/dL) object name is `LBDHDD`
-
 ```{r}
 hdl  <- nhanes_data_grab("hdl", "HDL_J")
 ```
 
-**HDL_J from Laboratory Data for triglycerides** 
+Triglycerides from `HDL_J` in Laboratory Data 
 
 `triglycerides`(mg/dL) object name is `LBXTR`
-
 ```{r}
 trig <- nhanes_data_grab("trig", "TRIGLY_J")  # LDL not needed for MetS
 ```
 
-**Questionnaire Data - Blood Pressure & Cholesterol** 
+Taking Prescription for high Blood Pressure from `BPQ_J` in Questionnaire Data
 
 `prescription_for_HBP`(Yes / No) = `BPQ050A`
 
@@ -152,6 +175,281 @@ trig <- nhanes_data_grab("trig", "TRIGLY_J")  # LDL not needed for MetS
 bpq <- nhanes_data_grab("bpq", "BPQ_J")
 ```
 
+
+*Merge all data sets by Sequence Number (SEQN) and select for veriabls of interest*
+```{r}
+nhanes_selected <- demo |>
+  full_join(diet, by = "SEQN") |>
+  full_join(bpx,  by = "SEQN") |>
+  full_join(bmx,  by = "SEQN") |>
+  full_join(glu,  by = "SEQN") |>
+  full_join(hdl,  by = "SEQN") |>
+  full_join(trig, by = "SEQN") |>
+  full_join(bpq,  by = "SEQN") |> 
+  select(
+    SEQN = SEQN,
+    #Study's predictor
+    dietary_fiber = DR1TFIBE,
+    # Dietary covariates
+    energy = DR1TKCAL,
+    
+    # Health behavior covariates
+    
+    #Demographic covariates
+    age = RIDAGEYR,
+    sex = RIAGENDR,
+    race = RIDRETH3,
+    poverty_income_ratio = INDFMPIR,
+    education = DMDEDUC2,
+    
+    systolic_BP = BPXSY1,
+    diastolic_BP = BPXDI1,
+    waist_circumference = BMXWAIST,
+    glucose = LBXGLU,
+    hdl_cholesterol = LBDHDD,
+    triglycerides = LBXTR,
+    prescription_for_HBP = BPQ050A
+  )
+
+nhanes_selected |> names()
+```
+
+nhanes_selected classifications
+```{r}
+nhanes_selected |> visdat::vis_dat()
+```
+
+### reclassification
+
+##################### is this rounded before cat?
+
+reclassify nhanes_selected
+```{r}
+nhanes_selected <- nhanes_selected |> 
+  mutate(poverty_cat = 
+           case_when(
+             poverty_income_ratio < 1 ~ "poor",
+             poverty_income_ratio >= 1 & poverty_income_ratio <= 1.9 ~ "nearly poor",
+             poverty_income_ratio > 1.9 & poverty_income_ratio <= 3.9 ~ "middle income",
+             poverty_income_ratio >= 4 ~ "high income"
+                    )
+        )
+
+janitor::tabyl(nhanes_selected, poverty_cat)
+```
+
+
+**fiber tertiles**
+using ntile from dplyr
+```{r}
+# add tertiles to nhanes_selected
+nhanes_selected <- nhanes_selected |> 
+  mutate(
+    # split dietary_fiber into 3 equal sized sets
+    fiber_tertiles = dietary_fiber |> ntile(3),  
+    
+    # change name 
+    fiber_tertiles = 
+      factor(fiber_tertiles, 
+             levels = c(1, 2, 3), 
+             labels = c("Tertile1", 
+                        "Tertile2", 
+                        "Tertile3"))
+ )
+
+janitor::tabyl(nhanes_selected, fiber_tertiles)
+```
+
+ranges of each tertiles
+```{r}
+nhanes_selected |> 
+  group_by(fiber_tertiles) |> 
+  summarise(min = min(dietary_fiber),
+            max = max(dietary_fiber)) |> 
+  ungroup()
+```
+
+**Selection criteria**
+based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
+Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
+
+"Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
+```{r}
+mets_df <- nhanes_selected |> 
+  mutate(
+    # "(1) Elevated waist circumference*†	
+    # ≥102 cm (≥40 inches) in men
+    # ≥88 cm (≥35 inches) in women"
+    waist_check = (sex == "Male" & waist_circumference >= 102) |
+                  (sex == "Female" & waist_circumference >= 88),
+    
+    # "(2) Elevated triglycerides	
+    # ≥150 mg/dL (1.7 mmol/L)
+    # or
+    # On drug treatment for elevated triglycerides‡" ################# ?not recorded or can't find?
+    trig_check = triglycerides >= 150,
+    
+    # "(3) Reduced HDL-C	
+    # <40 mg/dL (1.03 mmol/L) in men
+    # <50 mg/dL (1.3 mmol/L) in women
+    # or
+    # On drug treatment for reduced HDL-C‡" ################# ?not recorded or can't find?
+    hdl_check = (sex == "Male" & hdl_cholesterol < 40) |
+                (sex == "Female" & hdl_cholesterol < 50),
+    
+    # "(4) Elevated blood pressure	
+    # ≥130 mm Hg systolic blood pressure
+    # or
+    # ≥85 mm Hg diastolic blood pressure
+    # or
+    # On antihypertensive drug treatment in a patient with a history of hypertension"
+    hbp_check = (systolic_BP >= 130) | 
+                (diastolic_BP >= 85) | 
+                # If systolic_BP and diastolic_BP are both below the thresh but prescription_for_HBP is NA then hbp_check is also NA
+                (prescription_for_HBP == "Yes"),  
+    
+    # "(5) Elevated fasting glucose	
+    # ≥100 mg/dL
+    # or
+    # On drug treatment for elevated glucose" ################# ?not recorded or can't find?
+    glu_check = glucose >= 100, 
+    
+    # "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
+    n_criteria = rowSums(
+     cbind(waist_check, 
+           trig_check, 
+           hdl_check,
+           hbp_check, 
+           glu_check), 
+     na.rm = TRUE)
+    
+  ) |> filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
+```
+
+
+Making sure the new n_criteria variable makes sense
+
+There are `r mets_df |> count()` total subjects that meet the ATP III criteria for metabolic syndrome
+
+```{r}
+janitor::tabyl(mets_df, n_criteria) 
+```
+
+
+```{r}
+# full n_criteria subset accounted for
+janitor::tabyl(mets_df, n_criteria) |> 
+  select(n) |> colSums() == 
+  mets_df |> count()
+```
+
+##########################find a btter way to test then viewing...
+```{r}
+## Check all criteria for in spread sheet
+#mets_df |> filter(sex == "Female") |> 
+#  select(sex, waist_circumference, waist_check) |> 
+#  arrange(waist_circumference) |> view()
+#
+##...
+#
+#mets_df |> select(
+#  systolic_BP, diastolic_BP, prescription_for_HBP, hbp_check) |> 
+#  arrange(hbp_check) |> view()
+
+```
+
+
+**numeric**
+# looks good
+# but
+# check all filtered observations that have data out of range for 1 criteria. this will conferm that the filtering worked as intended.
+
+Comparing the hole set to the MetS set
+
+Hole set
+```{r}
+nhanes_selected |> select(
+  !c(SEQN)) |> 
+    inspectdf::inspect_num() |> 
+    inspectdf::show_plot()
+```
+
+MetS set (All participants meet the ATP III criteria for metabolic syndrome)
+
+There is a heavy right skew for glucose, triglycerides and dietary_fiber
+```{r}
+mets_df |> select(
+  !c(SEQN, n_criteria)) |> 
+  inspectdf::inspect_num() |> 
+  inspectdf::show_plot()
+```
+
+
+```{r}
+# check classes
+mets_df |> visdat::vis_dat()
+```
+
+# Missingness
+```{r}
+# *** logical objects ***
+# I will be excluding Missing data to replication the study
+mets_df |> select(
+  ends_with("_check")) |> 
+  inspectdf::inspect_cat() |> 
+  inspectdf::show_plot()
+```
+
+```{r}
+mets_df$glu_check |> janitor::tabyl() # glu_check has more missing then FALSE
+```
+
+```{r}
+mets_df$hbp_check |> janitor::tabyl() # hbp_check has more missing then FALSE
+```
+
+```{r}
+mets_df$trig_check |> janitor::tabyl() # trig_check has 25.23% missing data
+```
+
+```{r}
+# *** factor objects ***
+mets_df |> select(
+  !ends_with("_check")) |> 
+  inspectdf::inspect_cat() |> 
+  inspectdf::show_plot()
+```
+education has 0.83% of it's data missing
+```{r}
+mets_df$education |> janitor::tabyl()
+```
+
+prescription_for_HBP has 40.78% of it's data missing
+```{r}
+mets_df$prescription_for_HBP |> janitor::tabyl()
+```
+table of missingness for numeric objects
+```{r}
+mets_df |> 
+  select(where(is.numeric) & !c(SEQN, n_criteria)) |> 
+  summarise(across(everything(), ~ sum(is.na(.x)))) |> 
+  pivot_longer(everything(),
+               names_to = "numeric_objects",
+               values_to = "n_missing") |> 
+  mutate(percent_missing = 
+           (n_missing / nrow(mets_df) * 100) |> 
+           round(2)) |> 
+  arrange(-n_missing)
+```
+
+ages greater than or equal to 80 are set to 80
+```{r}
+hist(mets_df$age)
+```
+
+
+-----------------------------------------------------------------------------------------
+-----------------------------------------------------------------------------------------
 ### *CDC Public-use mortality files from National Death Index*
 
 <https://www.cdc.gov/nchs/linked-data/mortality-files/index.html>
@@ -163,14 +461,7 @@ Participants included in the Public-use mortality files are all adults
 "regarding vital status was not perturbed."
 
 
-
-################need to include smoking and drinking covariates
-
-
-
-
 **Download Mortality data**
-
 ```{r}
 mortality_data_years <- c("2017_2018", "2015_2016")    # select mortality years to be downloaded
 
@@ -256,43 +547,64 @@ Public-use Linked Mortality Files
 Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Linked Mortality Files
 <https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-files-data-dictionary.pdf>
 
+**Corect classification**
 
 `SEQN` - Participant identification number. lines up with nhanes `SEQN`. congruent numbers are the same participant.
-
-`eligstat` - Eligibility status for mortality follow-up. 
-
-- `ineligible = 0`, `eligible = 1`.
-- **needs change to factor**
-
-`MORTSTAT` - participants final determination of vital status. (assumptions are based on weather they link to the NDI). 
-
-- if `MORTSTAT = 0` then `eligstat = 1` and the participant is assumed alive.
-
-- if `MORTSTAT = 1` then `eligstat = 1` and the participant is considered deceased . 
-
-- if `MORTSTAT = NA` then `eligstat = 0`.
-- **needs change to factor**
-
-`ucod_leading` - underlying cause of death
-
-- if `ucod_leading = 1` **Diseases of heart**
-
-- if `ucod_leading = 2` Malignant neoplasms
-
-- if `ucod_leading = 3` Chronic lower respiratory diseases
-
-###################......
-
-- **needs change to factor**
 
 `permth_int` - "Number of Person Months of Follow-up from NHANES interview date"
 
 `permth_exm` - "Number of Person Months of Follow-up from NHANES Mobile Examination Center (MEC) date"
 
 
-**"Hypertension Flag from Multiple Cause of Death (MCOD):"**
+**Incorrect classification. Need change to factor**
 
-`diabetes` - "The flag variable was coded a 1 if specific ICD codes were found in any one of the 20 contributing or multiple causes of death fields."
+`eligstat` - Eligibility status for mortality follow-up. 
+(needs change to factor)
+
+- `ineligible = 0`, `eligible = 1`.
+
+
+`MORTSTAT` - participants final determination of vital status. Assumptions are based on weather they link to the NDI. 
+(needs change to factor)
+
+- if `MORTSTAT = 0` then `eligstat = 1` and the participant is assumed alive.
+
+- if `MORTSTAT = 1` then `eligstat = 1` and the participant is considered deceased . 
+
+- if `MORTSTAT = NA` then `eligstat = 0`.
+
+
+`ucod_leading` - underlying cause of death 
+
+**1 through 10 combined for all cause mortality (Primary outcome)**.
+
+(needs change to factor) 
+
+- if `ucod_leading = 1` then **Diseases of heart (Secondary outcome**
+
+- if `ucod_leading = 2` then `Malignant neoplasms`
+
+- if `ucod_leading = 3` then `Chronic lower respiratory diseases`
+
+- if `ucod_leading = 4` then `unintentional injuries`
+
+- if `ucod_leading = 5` then `Cerebrovascular diseases`
+
+- if `ucod_leading = 6` then `Alzheimer’s disease`
+
+- if `ucod_leading = 7` then `Diabetes mellitus`
+
+- if `ucod_leading = 8` then `Influenza and pneumonia`
+
+- if `ucod_leading = 9` then `Nephritis, nephrotic syndrome and nephrosis`
+
+- if `ucod_leading = 10` then `All other causes (residual)`
+
+- if `ucod_leading = NA` then `ineligible` or `assumed alive`
+
+
+`diabetes` - Flag variable for multiple causes of death
+(needs change to factor)
 
 - if `diabetes = 0` then diabetes is not listed as a multiple cause of death (No)
 
@@ -301,7 +613,12 @@ Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Li
 - if `diabetes = NA` then assumed alive, age < 18 or MCOD not available
 
 
-`hyperten` - 
+`hyperten` - Flag variable for multiple causes of death.
+(needs change to factor)
+
+- if `hyperten = 0` then hypertention was not listed as a multiple casue of death (No)
+
+- if `hyperten = 1` then thypertention was listed as a multiple casus of death (Yes)
 
 
 ```{r}
@@ -328,8 +645,10 @@ dsn |> summarise(
   pivot_longer(everything(),
                names_to = "var",
                values_to = "unique_values")
-
 ```
+
+### reclassification
+
 change many of these into factors
 
 ```{r}
@@ -374,6 +693,7 @@ dsn_class_fix <- dsn |>
   )
 dsn_class_fix |> inspectdf::inspect_cat() |> inspectdf::show_plot()
 ```
+
 # Need the rest of the years for more data
 
 show factors Without NA's to better see the groups
@@ -385,11 +705,6 @@ dsn_class_fix |> na.omit() |> inspectdf::inspect_cat() |> inspectdf::show_plot()
 ```{r}
 dsn_class_fix |> select(!SEQN) |> inspectdf::inspect_num() |> inspectdf::show_plot()
 ```
-
-
-1. change many of these into factors
-
-2. show another inspect_num after the change
 
 
 ```{r}
@@ -408,128 +723,7 @@ dsn |> inspectdf::inspect_num()
 ```
 
 
-
-# Data merging
-Merge all data sets by Sequence Number (SEQN) or Participant identification number
-```{r}
-nhanes_merged <- demo |>
-  full_join(diet, by = "SEQN") |>
-  full_join(bpx,  by = "SEQN") |>
-  full_join(bmx,  by = "SEQN") |>
-  full_join(glu,  by = "SEQN") |>
-  full_join(hdl,  by = "SEQN") |>
-  full_join(trig, by = "SEQN") |>
-  full_join(bpq,  by = "SEQN")
-```
-
-Select and rename columns
-```{r}
-nhanes_selected <- nhanes_merged |> 
-  select(
-    SEQN = SEQN,
-    age = RIDAGEYR,
-    sex = RIAGENDR,
-    race = RIDRETH3,
-    poverty_income_ratio = INDFMPIR,
-    education = DMDEDUC2,
-    dietary_fiber = DR1TFIBE,
-    systolic_BP = BPXSY1,
-    diastolic_BP = BPXDI1,
-    waist_circumference = BMXWAIST,
-    glucose = LBXGLU,
-    hdl_cholesterol = LBDHDD,
-    triglycerides = LBXTR,
-    prescription_for_HBP = BPQ050A
-  )
-
-nhanes_selected |> head()
-```
-Check nhanes_selected classifications
-```{r}
-nhanes_selected |> visdat::vis_dat()
-```
-# Fiber Tertiles
-##################### is this rounded before cat?
-reclassify nhanes_selected
-```{r}
-nhanes_selected <- nhanes_selected |> 
-  mutate(poverty_cat = 
-           case_when(
-             poverty_income_ratio < 1 ~ "poor",
-             poverty_income_ratio >= 1 & poverty_income_ratio <= 1.9 ~ "nearly poor",
-             poverty_income_ratio > 1.9 & poverty_income_ratio <= 3.9 ~ "middle income",
-             poverty_income_ratio >= 4 ~ "high income"
-                    )
-        )
-
-janitor::tabyl(nhanes_selected, poverty_cat)
-```
-Fiber Tertile (NOT GOOD) tertiles must be equal sized
-```{r}
-nhanes_selected |> 
-  mutate(fiber_tertile_test = 
-           case_when(
-             dietary_fiber >=  0.00 & dietary_fiber <= 11.29 ~ "Tertile1",
-             dietary_fiber >= 11.30 & dietary_fiber <= 17.49 ~ "Tertile2",
-             dietary_fiber >= 17.50 & dietary_fiber <= 80.00 ~ "Tertile3"
-                    )
-        ) |> janitor::tabyl(fiber_tertile_test)
-```
-To make the tertiles equal sized
-I don't think this is going to work like this
-```{r}
-## sorts from small to large fiber
-#fiber_sorted <- nhanes_selected$dietary_fiber |> sort()
-#
-## end of first Tertile (first 33.33% of the data)
-#Tertile <- sum(!is.na(nhanes_selected$dietary_fiber))/3
-#
-## Just making sure it makes sence
-#fiber_sorted[1:Tertile] |> view(n = Tertile)                    # starts at  0.0 ends at 10.0
-#fiber_sorted[Tertile:(Tertile * 2)] |> view(n = Tertile)        # starts at 10.0 ends at 17.0
-#fiber_sorted[(Tertile * 2):(Tertile * 3)] |> view(n = Tertile)  # starts at 17.0 ends at 93.4
-#
-## Making the Tertiles
-#nhanes_selected |> 
-#  mutate(fiber_tertile = 
-#           case_when(
-#             fiber_sorted[1:Tertile] ~ "Tertile1",
-#             TRUE ~ "other"
-#           ))
-#
-```
-
-fiber tertiles
-using ntile from dplyr
-```{r}
-# add tertiles to nhanes_selected
-nhanes_selected <- nhanes_selected |> 
-  mutate(
-    # split dietary_fiber into 3 equal sized sets
-    fiber_tertiles = dietary_fiber |> ntile(3),  
-    
-    # change name 
-    fiber_tertiles = 
-      factor(fiber_tertiles, 
-             levels = c(1, 2, 3), 
-             labels = c("Tertile1", 
-                        "Tertile2", 
-                        "Tertile3"))
- )
-
-janitor::tabyl(nhanes_selected, fiber_tertiles)
-```
-
-ranges of each tertiles
-```{r}
-nhanes_selected |> 
-  group_by(fiber_tertiles) |> 
-  summarise(min = min(dietary_fiber),
-            max = max(dietary_fiber)) |> 
-  ungroup()
-```
-
-Checking merges were done correctly
+# Merge nhanes and mortality data frames
 ```{r}
 # renaming seqn to SEQN to match NHANES
 dsn_rename <- dsn |> 
@@ -541,9 +735,12 @@ merged_df <- nhanes_selected |>
 
 # checking merges were done correctly
 identical(
-  c(nhanes_selected |> names(),        # columb names of nhanes_selected + dsn_rename
-    dsn_rename |> select(!"SEQN") |>  names()),   # removing extra SEQN
-  merged_df |> names())                           # identical to merged_df
+  # combined column names of nhanes_selected + dsn_rename
+  c(nhanes_selected |> names(),       
+    dsn_rename |> select(!"SEQN") |> names()),   # removing extra SEQN
+  
+  # identical to merged_df?
+  merged_df |> names())                           
 
 ```
 
@@ -555,192 +752,3 @@ identical(
 
 
 
-**Selection criteria**
-based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
-Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
-
-"Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
-```{r}
-mets_df <- nhanes_selected |> 
-  mutate(
-    # "(1) Elevated waist circumference*†	
-    # ≥102 cm (≥40 inches) in men
-    # ≥88 cm (≥35 inches) in women"
-    waist_check = (sex == "Male" & waist_circumference >= 102) |
-                  (sex == "Female" & waist_circumference >= 88),
-    
-    # "(2) Elevated triglycerides	
-    # ≥150 mg/dL (1.7 mmol/L)
-    # or
-    # On drug treatment for elevated triglycerides‡" ################# ?not recorded or can't find?
-    trig_check = triglycerides >= 150,
-    
-    # "(3) Reduced HDL-C	
-    # <40 mg/dL (1.03 mmol/L) in men
-    # <50 mg/dL (1.3 mmol/L) in women
-    # or
-    # On drug treatment for reduced HDL-C‡" ################# ?not recorded or can't find?
-    hdl_check = (sex == "Male" & hdl_cholesterol < 40) |
-                (sex == "Female" & hdl_cholesterol < 50),
-    
-    # "(4) Elevated blood pressure	
-    # ≥130 mm Hg systolic blood pressure
-    # or
-    # ≥85 mm Hg diastolic blood pressure
-    # or
-    # On antihypertensive drug treatment in a patient with a history of hypertension"
-    hbp_check = (systolic_BP >= 130) | 
-                (diastolic_BP >= 85) | 
-                # If systolic_BP and diastolic_BP are both below the thresh but prescription_for_HBP is NA then hbp_check is also NA
-                (prescription_for_HBP == "Yes"),  
-    
-    # "(5) Elevated fasting glucose	
-    # ≥100 mg/dL
-    # or
-    # On drug treatment for elevated glucose" ################# ?not recorded or can't find?
-    glu_check = glucose >= 100, 
-    
-    # "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
-    n_criteria = rowSums(
-     cbind(waist_check, 
-           trig_check, 
-           hdl_check,
-           hbp_check, 
-           glu_check), 
-     na.rm = TRUE)
-    
-  ) |> filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
-```
-
-
-Making sure the new n_criteria variable makes sense
-```{r}
-janitor::tabyl(mets_df, n_criteria) 
-```
-
-There are 1329 total subjects that meet the ATP III criteria for metabolic syndrome
-```{r}
-mets_df |> count()
-```
-
-```{r}
-# full n_criteria subset accounted for
-janitor::tabyl(mets_df, n_criteria) |> 
-  select(n) |> colSums() == mets_df |> count()
-
-
-# Check all criteria for in spread sheet
-mets_df |> filter(sex == "Female") |> 
-  select(sex, waist_circumference, waist_check) |> 
-  arrange(waist_circumference) |> view()
-
-#...
-
-mets_df |> select(
-  systolic_BP, diastolic_BP, prescription_for_HBP, hbp_check) |> 
-  arrange(hbp_check) |> view()
-
-```
-
-
-**numeric**
-# looks good
-# but
-# check all filtered observations that have data out of range for 1 criteria. this will conferm that the filtering worked as intended.
-
-Comparing the hole set to the MetS set
-
-Hole set
-```{r}
-nhanes_selected |> select(
-  !c(SEQN)) |> 
-    inspectdf::inspect_num() |> 
-    inspectdf::show_plot()
-```
-
-MetS set (All participants meet the ATP III criteria for metabolic syndrome)
-
-There is a heavy right skew for glucose, triglycerides and dietary_fiber
-```{r}
-mets_df |> select(
-  !c(SEQN, n_criteria)) |> 
-  inspectdf::inspect_num() |> 
-  inspectdf::show_plot()
-```
-
-
-# change poverty_Income_ratio class to function
-
-  grouping: 
-  
-    poor (<1.0) 
-    
-    nearly poor (1.0–1.9) 
-    
-    middle income (2.0–3.9)
-    
-    high income (≥4.0)
-
-
-
-```{r}
-# check classes
-mets_df |> visdat::vis_dat()
-```
-
-# Missingness
-```{r}
-# *** logical objects ***
-# I will be excluding Missing data to replication the study
-mets_df |> select(
-  ends_with("_check")) |> 
-  inspectdf::inspect_cat() |> 
-  inspectdf::show_plot()
-```
-
-```{r}
-mets_df$glu_check |> janitor::tabyl() # glu_check has more missing then FALSE
-```
-
-```{r}
-mets_df$hbp_check |> janitor::tabyl() # hbp_check has more missing then FALSE
-```
-
-```{r}
-mets_df$trig_check |> janitor::tabyl() # trig_check has 25.23% missing data
-```
-
-```{r}
-# *** factor objects ***
-mets_df |> select(
-  !ends_with("_check")) |> 
-  inspectdf::inspect_cat() |> 
-  inspectdf::show_plot()
-```
-education has 0.83% of it's data missing
-```{r}
-mets_df$education |> janitor::tabyl()
-```
-
-prescription_for_HBP has 40.78% of it's data missing
-```{r}
-mets_df$prescription_for_HBP |> janitor::tabyl()
-```
-table of missingness for numeric objects
-```{r}
-mets_df |> 
-  select(where(is.numeric) & !c(SEQN, n_criteria)) |> 
-  summarise(across(everything(), ~ sum(is.na(.x)))) |> 
-  pivot_longer(everything(),
-               names_to = "numeric_objects",
-               values_to = "n_missing") |> 
-  mutate(percent_missing = 
-           (n_missing / nrow(mets_df) * 100) |> 
-           round(2)) |> 
-  arrange(-n_missing)
-```
-
-ages greater than or equal to 80 are set to 80
-```{r}
-hist(mets_df$age)
-```
