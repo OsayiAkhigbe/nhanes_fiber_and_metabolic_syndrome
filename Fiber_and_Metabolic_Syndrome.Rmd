@@ -30,7 +30,8 @@ pacman::p_load(                                    # loads the following package
   # installed but called with ::
   visdat, 
   inspectdf, 
-  janitor  
+  janitor,
+  haven    # to import sas datasets
 )
 ```
 
@@ -80,16 +81,48 @@ let: `dietary_fiber` = `DR1TFIBE`
 Energy (kcal) from `DR1TOT_[years]` in Dietary Interview (let: `energy` = `DR1TKCAL`)
 "Dietary Interview - Total Nutrient Intakes, First Day"
 
-
-- `total flavanones intake (mg)` 
-"(defined as the sum of hesperetin, naringenin, and eriodictyol from dietary sources, primarily citrus fruits like oranges and grapefruits)," 
-        
-- `total flavones intake (mg)` 
-"(defined as the sum of apigenin and luteolin from dietary sources, commonly found in vegetables such as parsley and celery)."
-
 ```{r}
 diet <- nhanes_data_grab("diet", paest0("DR1TOT_", LETTERS[10])) 
 ```
+
+- total flavanones intake (mg) "defined as the sum of hesperetin, naringenin, and eriodictyol from dietary sources, primarily citrus fruits like oranges and grapefruits," 
+
+- total flavones intake (mg) 
+"(defined as the sum of apigenin and luteolin from dietary sources, commonly found in vegetables such as parsley and celery)."
+
+Need Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoid database
+
+Downloading USDA data set from: 
+<https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
+
+SAS file was extracted using 7z in unix shell.
+```{r}
+# Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
+if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
+  # location of sas data set
+  urls = "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE"
+  
+  # Download data set from USDA food and nutrient database
+  download.file(url = urls, 
+                destfile = here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))
+  
+  # Extract sas.EXE file using 7z
+  system2(command = "7z", 
+          args = c("x", 
+                   ".data_sets/flav_dr1tot_1718_sas.EXE",
+                   "flav_dr1tot_1718.sas7bdat",
+                   "-o./.data_sets"))
+  
+  # remove .EXE file
+  system2(command = "rm",
+          args = ".data_sets/flav_dr1tot_1718_sas.EXE")
+}
+
+# Importing SAS file for R
+flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
+```        
+
+
 
 **Health behavior covariates included:**
 
@@ -270,7 +303,9 @@ nhanes_selected |>
 ```
 
 **Selection criteria**
+
 based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
+
 Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
 
 "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
