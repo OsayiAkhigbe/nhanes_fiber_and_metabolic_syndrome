@@ -1,11 +1,11 @@
-## Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018
+# Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018
 
 2026-11-14
 
 Osayi Akhigbe
 
 
-### What is this project
+## What is this project
 
 **Replication:**
 
@@ -17,7 +17,7 @@ Analysis is preformed only on complete observations. (Complete Case Analysis)
 
 - Large potions of data missing for several variables. Overcome by large sample.
 
-### Packages used
+## Packages used
 
 ```{r message=FALSE}
 if (!require("pacman")) install.packages("pacman") # installs pacman if not yet installed
@@ -37,7 +37,7 @@ pacman::p_load(                                    # loads the following package
 
 
 
-### CDC NHANES Data used
+## CDC NHANES Data used
 
 The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
 
@@ -85,17 +85,20 @@ Energy (kcal) from `DR1TOT_[years]` in Dietary Interview (let: `energy` = `DR1TK
 diet <- nhanes_data_grab("diet", paest0("DR1TOT_", LETTERS[10])) 
 ```
 
-- total flavanones intake (mg) "defined as the sum of hesperetin, naringenin, and eriodictyol from dietary sources, primarily citrus fruits like oranges and grapefruits," 
+## Flavonoid Covariates and Data used
 
-- total flavones intake (mg) 
-"(defined as the sum of apigenin and luteolin from dietary sources, commonly found in vegetables such as parsley and celery)."
+Flavonoids are polyphenolic compounds that have been shown to decrease the risk of cardiovascular disease. They're primarily found in ___
 
-Need Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoid database
+The Flavonoid Values for USDA Survey Foods and Beverages 2017-2018
+
+
+
+Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoids
 
 Downloading USDA data set from: 
 <https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
 
-SAS file was extracted using 7z in unix shell.
+SAS files were extracted using 7z in Unix shell.
 ```{r}
 # Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
 if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
@@ -110,7 +113,7 @@ if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
   system2(command = "7z", 
           args = c("x", 
                    ".data_sets/flav_dr1tot_1718_sas.EXE",
-                   "flav_dr1tot_1718.sas7bdat",
+                   "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
                    "-o./.data_sets"))
   
   # remove .EXE file
@@ -121,6 +124,62 @@ if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
 # Importing SAS file for R
 flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
 ```        
+
+select flavanones and flavones from day 1
+
+all measurements are in milligrams
+```{r}
+flavonoid_selected <- flavonoid |> 
+  select(
+    # partisipent sequence number
+    SEQN  = seqn,
+    # Flavanones
+    flavanones  = dr1t_fl_nones, # flavanones = eriodictyol + hesperetin + naringenin
+    eriodictyol = dr1t_fl758,
+    hesperetin  = dr1t_fl759,
+    naringenin  = dr1t_fl762, 
+    # Flavones
+    flavones = dr1t_fl_ones,     # flavones = apigenin + luteolin
+    apigenin = dr1t_fl770,
+    luteolin = dr1t_fl773
+)
+```
+
+- total flavanones intake (mg) 
+
+"defined as the sum of hesperetin, naringenin, and eriodictyol from dietary sources, 
+primarily citrus fruits like oranges and grapefruits,"
+
+Flavanones is defined as the sum of Eriodictyol, Hesperetin and Naringenin
+
+checking to make sure they add up
+```{r}
+# Check if there the same
+all.equal( 
+  flavonoid_selected |> 
+    # Add Columbus together, column-wise.
+    mutate(flavanones_sum = rowSums(
+      cbind(eriodictyol, hesperetin, naringenin))) |> 
+    # turn into a plane numeric vector just like how flavanones is being pulled
+    pull(flavanones_sum), 
+  as.numeric(flavonoid_selected$flavanones))
+```
+
+- total flavones intake (mg) 
+"(defined as the sum of apigenin and luteolin from dietary sources, commonly found in vegetables such as parsley and celery)."
+
+Flavones is defined as the sum of Apigenin and luteolin
+
+checking to make sure they add up. same step as with Flavanones
+```{r}
+all.equal(
+  flavonoid_selected |> 
+    mutate(flavones_sum = rowSums(
+      cbind(apigenin, luteolin))) |> 
+    pull(flavones_sum),
+  as.numeric(flavonoid_selected$flavones)
+)
+```
 
 
 
@@ -226,6 +285,7 @@ nhanes_selected <- demo |>
     # Dietary covariates
     energy = DR1TKCAL,
     
+    
     # Health behavior covariates
     
     #Demographic covariates
@@ -235,6 +295,10 @@ nhanes_selected <- demo |>
     poverty_income_ratio = INDFMPIR,
     education = DMDEDUC2,
     
+    # Health behavior
+    
+    
+    # Clinical covariates
     systolic_BP = BPXSY1,
     diastolic_BP = BPXDI1,
     waist_circumference = BMXWAIST,
@@ -519,6 +583,7 @@ for (url in urls) {
     # Downloading all selected mortality years to .data_sets/ directory.
     download.file(url, destfile = here(".data_sets", basename(url)),   
                          # Change method depending on your operating system
+              ################ this may not be needed
                          method = "wget")       # Linux
                          #method = "curl")      # Mac
                          #method = "libcurl")   # Windows
@@ -769,7 +834,7 @@ merged_df <- nhanes_selected |>
   full_join(dsn_rename, by = "SEQN")
 
 # checking merges were done correctly
-identical(
+all.equal(
   # combined column names of nhanes_selected + dsn_rename
   c(nhanes_selected |> names(),       
     dsn_rename |> select(!"SEQN") |> names()),   # removing extra SEQN
