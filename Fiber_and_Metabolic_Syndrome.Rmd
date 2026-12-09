@@ -31,7 +31,8 @@ pacman::p_load(                                    # loads the following package
   visdat, 
   inspectdf, 
   janitor,
-  haven    # to import sas datasets
+  haven,    # to import sas datasets
+  gt        # makes nice looking tables
 )
 ```
 
@@ -125,6 +126,21 @@ if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
 flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
 ```        
 
+
+what if i just use bash insted
+```{bash }
+if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
+  ls -a .data_sets
+else
+  wget "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE" -P ".data_sets/flav_dr1tot_1718_sas.EXE";
+  7z x -y .data_sets/flav_dr1tot_1718_sas.EXE flav_dr1tot_1718.sas7bdat -o./.data_sets;
+  ls -a .data_sets
+fi
+```
+
+
+
+variables
 select flavanones and flavones from day 1
 
 all measurements are in milligrams
@@ -354,7 +370,7 @@ nhanes_selected <- nhanes_selected |>
                         "Tertile3"))
  )
 
-janitor::tabyl(nhanes_selected, fiber_tertiles)
+janitor::tabyl(nhanes_selected, fiber_tertiles) |> gt::gt()
 ```
 
 ranges of each tertiles
@@ -363,7 +379,8 @@ nhanes_selected |>
   group_by(fiber_tertiles) |> 
   summarise(min = min(dietary_fiber),
             max = max(dietary_fiber)) |> 
-  ungroup()
+  ungroup() |> 
+  gt::gt(caption = "Dietary Fiber Tertile table")
 ```
 
 **Selection criteria**
