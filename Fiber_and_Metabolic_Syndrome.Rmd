@@ -86,20 +86,39 @@ Energy (kcal) from `DR1TOT_[years]` in Dietary Interview (let: `energy` = `DR1TK
 diet <- nhanes_data_grab("diet", paest0("DR1TOT_", LETTERS[10])) 
 ```
 
+
+
 ## Flavonoid Covariates and Data used
 
-Flavonoids are polyphenolic compounds that have been shown to decrease the risk of cardiovascular disease. They're primarily found in ___
+Flavonoids are polyphenolic compounds that have been shown to decrease the risk of many health deases including cardiovascular disease. They're found in a large variety of plant foods. 
+
+##################Unclear why only flavanones and flavones were used.
+
+There found in a wide variety of plant. Flavonoid content can vary depending on plant growing condition.
+
+
+#####chose food exampels based on serving rather then by mass.
+
+`Flavanones` (mg) is equal to total `Hesperetin` (mg) plus `Naringenin` (mg) and `Eriodictyol` (mg) consumed.
+
+They are primarily found in citrus fruits like Oranges, Grapefruit lemons etc...
+
+
+`Flavones` (mg) is equal to total `Apigenin` (mg) plus `Luteolin` (mg) consumed.
+
+Found in many different plants including dried tea leaves and herbs like Chamomile and parsley; 
+
+citrus foods; cereals and legumes like Millet and sorghum.
+
 
 The Flavonoid Values for USDA Survey Foods and Beverages 2017-2018
-
-
 
 Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoids
 
 Downloading USDA data set from: 
 <https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
 
-SAS files were extracted using 7z in Unix shell.
+SAS file extracted using 7z in Unix shell.
 ```{r}
 # Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
 if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
@@ -112,7 +131,8 @@ if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
   
   # Extract sas.EXE file using 7z
   system2(command = "7z", 
-          args = c("x", 
+          args = c("x",
+                   "-y"
                    ".data_sets/flav_dr1tot_1718_sas.EXE",
                    "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
                    "-o./.data_sets"))
@@ -130,12 +150,22 @@ flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
 what if i just use bash insted
 ```{bash }
 if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
-  ls -a .data_sets
+  echo "Already extracted...
+  "
+    ls -a .data_sets
 else
-  wget "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE" -P ".data_sets/flav_dr1tot_1718_sas.EXE";
+  wget "https://www.ars.usda.gov/ARSUserFiles/
+  80400530/apps/flav_dr1tot_1718_sas.EXE" 
+  -P ".data_sets/flav_dr1tot_1718_sas.EXE";
+  
   7z x -y .data_sets/flav_dr1tot_1718_sas.EXE flav_dr1tot_1718.sas7bdat -o./.data_sets;
+  
+  echo "Donwloading ..."
+  
   ls -a .data_sets
 fi
+
+#rm .data_sets/flav_dr1tot_1718.sas7bdat
 ```
 
 
@@ -161,12 +191,7 @@ flavonoid_selected <- flavonoid |>
 )
 ```
 
-- total flavanones intake (mg) 
 
-"defined as the sum of hesperetin, naringenin, and eriodictyol from dietary sources, 
-primarily citrus fruits like oranges and grapefruits,"
-
-Flavanones is defined as the sum of Eriodictyol, Hesperetin and Naringenin
 
 checking to make sure they add up
 ```{r}
@@ -181,10 +206,7 @@ all.equal(
   as.numeric(flavonoid_selected$flavanones))
 ```
 
-- total flavones intake (mg) 
-"(defined as the sum of apigenin and luteolin from dietary sources, commonly found in vegetables such as parsley and celery)."
 
-Flavones is defined as the sum of Apigenin and luteolin
 
 checking to make sure they add up. same step as with Flavanones
 ```{r}

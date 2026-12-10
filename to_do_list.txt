@@ -1,7 +1,5 @@
 Covariates:
 
-    doing..................................................
-
     Health behavior covariates:
 	- smoking status (never, former, or current smoker)
 	- alcohol use (non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women)
@@ -17,9 +15,9 @@ done:
 	use codebook to select variables:  done 12-8-26 3:28
 
 
-better define these: 		doing........................
-        - total flavanones intake (mg) (defined as the sum of hesperetin, naringenin, and eriodictyol from dietary sources, primarily citrus fruits like oranges and grapefruits), 
-        - total flavones intake (mg) (defined as the sum of apigenin and luteolin from dietary sources, commonly found in vegetables such as parsley and celery).
+better define these: 		done 12-10-26
+
+make sence of data:     doing............................
 ----------------------------------------------------------------
 
 
