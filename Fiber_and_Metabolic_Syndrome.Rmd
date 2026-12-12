@@ -223,11 +223,14 @@ flavonoid_selected |> visdat::vis_dat()
 ```{r}
 flavonoid_selected |> inspectdf::inspect_num() |> inspectdf::show_plot()
 ```
+
+Lots of participants have 0 Flavonoid intake.
 ```{r}
-#flavonoid_selected |> summarise(across(everything(), ~ count(.x == 0, na.rm = TRUE)))
-
-flavonoid_selected |> count(apigenin == 0)
-
+flavonoid_selected |> 
+  summarise(across(everything(), ~ sum(.x == 0, na.rm = TRUE))) |> 
+  pivot_longer(everything(),
+               names_to = "Flavonoid",
+               values_to = "n_zero")
 ```
 
 
