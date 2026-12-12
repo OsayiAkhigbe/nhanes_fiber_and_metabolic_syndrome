@@ -36,9 +36,38 @@ pacman::p_load(                                    # loads the following package
 )
 ```
 
+## Fiber Predictor Observed
+
+abstract: 
+
+Fiber is .....
+
+how it's related.....
+
+why look at fiber....
+
+what is the goal of this analysis....
+
+Fiber is defined as ___ in the data...
+
+Fiber data is found in the CDC NHANES Data...
+
+discribe what NHANES is....
+
+Fiber intake had wide variability
+
+additional reclassification as Tertiles
+
+weakness. different types of fiber is not described ie soluble/insoluble fermentable etc...
+
+## Mortality Observed
+
+all cause and CVD...
+
+probably not much to add here...
 
 
-## CDC NHANES Data used
+## *CDC NHANES Data used*
 
 The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
 
@@ -87,151 +116,6 @@ diet <- nhanes_data_grab("diet", paest0("DR1TOT_", LETTERS[10]))
 ```
 
 
-
-## Flavonoid Covariates and Data used
-
-Flavonoids are polyphenolic compounds that have been shown to decrease the risk of many health deases including cardiovascular disease. They're found in a large variety of plant foods. 
-
-##################Unclear why only flavanones and flavones were used.
-
-There found in a wide variety of plant. Flavonoid content can vary depending on plant growing condition.
-
-
-#####chose food exampels based on serving rather then by mass.
-
-`Flavanones` (mg) is equal to total `Hesperetin` (mg) plus `Naringenin` (mg) and `Eriodictyol` (mg) consumed.
-
-They are primarily found in citrus fruits like Oranges, Grapefruit lemons etc...
-
-
-`Flavones` (mg) is equal to total `Apigenin` (mg) plus `Luteolin` (mg) consumed.
-
-Found in many different plants including dried tea leaves and herbs like Chamomile and parsley; 
-
-citrus foods; cereals and legumes like Millet and sorghum.
-
-
-The Flavonoid Values for USDA Survey Foods and Beverages 2017-2018
-
-Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoids
-
-Downloading USDA data set from: 
-<https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
-
-SAS file extracted using 7z in Unix shell.
-```{r}
-# Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
-if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
-  # location of sas data set
-  urls = "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE"
-  
-  # Download data set from USDA food and nutrient database
-  download.file(url = urls, 
-                destfile = here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))
-  
-  # Extract sas.EXE file using 7z
-  system2(command = "7z", 
-          args = c("x",
-                   "-y",
-                   ".data_sets/flav_dr1tot_1718_sas.EXE",
-                   "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
-                   "-o./.data_sets"))
-  
-  # remove .EXE file
-  system2(command = "rm",
-          args = ".data_sets/flav_dr1tot_1718_sas.EXE")
-}
-
-# Importing SAS file for R
-flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
-```        
-
-
-what if i just use bash insted
-```{bash }
-if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
-  echo "Already extracted...
-  "
-    ls -a .data_sets
-else
-  wget "https://www.ars.usda.gov/ARSUserFiles/
-  80400530/apps/flav_dr1tot_1718_sas.EXE" 
-  -P ".data_sets/flav_dr1tot_1718_sas.EXE";
-  
-  7z x -y .data_sets/flav_dr1tot_1718_sas.EXE flav_dr1tot_1718.sas7bdat -o./.data_sets;
-  
-  echo "Donwloading ..."
-  
-  ls -a .data_sets
-fi
-
-#rm .data_sets/flav_dr1tot_1718.sas7bdat
-```
-
-
-
-variables
-select flavanones and flavones from day 1
-
-all measurements are in milligrams
-```{r}
-flavonoid_selected <- flavonoid |> 
-  select(
-    # partisipent sequence number
-    SEQN  = seqn,
-    # Flavanones
-    flavanones  = dr1t_fl_nones, # flavanones = eriodictyol + hesperetin + naringenin
-    eriodictyol = dr1t_fl758,
-    hesperetin  = dr1t_fl759,
-    naringenin  = dr1t_fl762, 
-    # Flavones
-    flavones = dr1t_fl_ones,     # flavones = apigenin + luteolin
-    apigenin = dr1t_fl770,
-    luteolin = dr1t_fl773
-)
-```
-
-Checking to make sure they add up.
-```{r}
-# Check if there the same
-all.equal( 
-  flavonoid_selected |> 
-    # Add Columbus together, column-wise.
-    mutate(flavanones_sum = rowSums(
-      cbind(eriodictyol, hesperetin, naringenin))) |> 
-    # turn into a plane numeric vector just like how flavanones is being pulled
-    pull(flavanones_sum), 
-  as.numeric(flavonoid_selected$flavanones))
-```
-
-Checking to make sure they add up. same step as with Flavanones
-```{r}
-all.equal(
-  flavonoid_selected |> 
-    mutate(flavones_sum = rowSums(
-      cbind(apigenin, luteolin))) |> 
-    pull(flavones_sum),
-  as.numeric(flavonoid_selected$flavones)
-)
-```
-
-# What is there classifications? All numeric objects. 
-```{r}
-flavonoid_selected |> visdat::vis_dat()
-```
-
-```{r}
-flavonoid_selected |> inspectdf::inspect_num() |> inspectdf::show_plot()
-```
-
-Lots of participants have 0 Flavonoid intake.
-```{r}
-flavonoid_selected |> 
-  summarise(across(everything(), ~ sum(.x == 0, na.rm = TRUE))) |> 
-  pivot_longer(everything(),
-               names_to = "Flavonoid",
-               values_to = "n_zero")
-```
 
 
 **Health behavior covariates included:**
@@ -387,8 +271,9 @@ janitor::tabyl(nhanes_selected, poverty_cat)
 ```
 
 
-**fiber tertiles**
-using ntile from dplyr
+**Fiber Tertiles**
+
+Using ntile from dplyr
 ```{r}
 # add tertiles to nhanes_selected
 nhanes_selected <- nhanes_selected |> 
@@ -511,9 +396,7 @@ janitor::tabyl(mets_df, n_criteria) |>
 
 
 **numeric**
-# looks good
-# but
-# check all filtered observations that have data out of range for 1 criteria. this will conferm that the filtering worked as intended.
+looks good but check all filtered observations that have data out of range for 1 criteria. this will conferm that the filtering worked as intended.
 
 Comparing the hole set to the MetS set
 
@@ -541,7 +424,7 @@ mets_df |> select(
 mets_df |> visdat::vis_dat()
 ```
 
-# Missingness
+### Missingness
 ```{r}
 # *** logical objects ***
 # I will be excluding Missing data to replication the study
@@ -570,15 +453,17 @@ mets_df |> select(
   inspectdf::inspect_cat() |> 
   inspectdf::show_plot()
 ```
-education has 0.83% of it's data missing
+
+`education` has 0.83% of it's data missing
 ```{r}
 mets_df$education |> janitor::tabyl()
 ```
 
-prescription_for_HBP has 40.78% of it's data missing
+`prescription_for_HBP` has 40.78% of it's data missing
 ```{r}
 mets_df$prescription_for_HBP |> janitor::tabyl()
 ```
+
 table of missingness for numeric objects
 ```{r}
 mets_df |> 
@@ -599,9 +484,178 @@ hist(mets_df$age)
 ```
 
 
------------------------------------------------------------------------------------------
------------------------------------------------------------------------------------------
-### *CDC Public-use mortality files from National Death Index*
+
+## *Flavonoid Data used*
+
+Flavonoids are polyphenolic compounds that have been shown to decrease the risk of many health deases including cardiovascular disease. They're found in a large variety of plant foods. 
+
+##################Unclear why only flavanones and flavones were used.
+
+There found in a wide variety of plant. Flavonoid content can vary depending on plant growing condition.
+
+
+#####chose food exampels based on serving rather then by mass.
+
+`Flavanones` (mg) is equal to total `Hesperetin` (mg) plus `Naringenin` (mg) and `Eriodictyol` (mg) consumed.
+
+They are primarily found in citrus fruits like Oranges, Grapefruit lemons etc...
+
+
+`Flavones` (mg) is equal to total `Apigenin` (mg) plus `Luteolin` (mg) consumed.
+
+Found in many different plants including dried tea leaves and herbs like Chamomile and parsley; 
+
+citrus foods; cereals and legumes like Millet and sorghum.
+
+
+The Flavonoid Values for USDA Survey Foods and Beverages 2017-2018
+
+Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoids
+
+Downloading USDA data set from: 
+<https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
+
+SAS file extracted using 7z in Unix shell.
+```{r}
+# Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
+if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
+  # location of sas data set
+  urls = "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE"
+  
+  # Download data set from USDA food and nutrient database
+  download.file(url = urls, 
+                destfile = here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))
+  
+  # Extract sas.EXE file using 7z
+  system2(command = "7z", 
+          args = c("x",
+                   "-y",
+                   ".data_sets/flav_dr1tot_1718_sas.EXE",
+                   "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
+                   "-o./.data_sets"))
+  
+  # remove .EXE file
+  system2(command = "rm",
+          args = ".data_sets/flav_dr1tot_1718_sas.EXE")
+}
+
+# Importing SAS file for R
+flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
+```        
+
+
+what if i just use bash insted
+```{bash }
+if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
+  echo "Already extracted...
+  "
+    ls -a .data_sets
+else
+  wget "https://www.ars.usda.gov/ARSUserFiles/
+  80400530/apps/flav_dr1tot_1718_sas.EXE" 
+  -P ".data_sets/flav_dr1tot_1718_sas.EXE";
+  
+  7z x -y .data_sets/flav_dr1tot_1718_sas.EXE flav_dr1tot_1718.sas7bdat -o./.data_sets;
+  
+  echo "Donwloading ..."
+  
+  ls -a .data_sets
+fi
+
+#rm .data_sets/flav_dr1tot_1718.sas7bdat
+```
+
+
+
+variables
+select flavanones and flavones from day 1
+
+all measurements are in milligrams
+```{r}
+flavonoid_selected <- flavonoid |> 
+  select(
+    # partisipent sequence number
+    SEQN  = seqn,
+    # Flavanones
+    flavanones  = dr1t_fl_nones, # flavanones = eriodictyol + hesperetin + naringenin
+    eriodictyol = dr1t_fl758,
+    hesperetin  = dr1t_fl759,
+    naringenin  = dr1t_fl762, 
+    # Flavones
+    flavones = dr1t_fl_ones,     # flavones = apigenin + luteolin
+    apigenin = dr1t_fl770,
+    luteolin = dr1t_fl773
+)
+```
+
+Checking to make sure Flavanones equals the sum of Eriodictyol, Hesperetin and Naringenin.
+```{r}
+# Check if there the same
+all.equal( 
+  flavonoid_selected |> 
+    # Add Columbus together, column-wise.
+    mutate(flavanones_sum = rowSums(
+      cbind(eriodictyol, hesperetin, naringenin))) |> 
+    # turn into a plane numeric vector just like how flavanones is being pulled
+    pull(flavanones_sum), 
+  as.numeric(flavonoid_selected$flavanones))
+```
+
+Checking to make sure Flavones equals the sum of Apigenin and Luteolin.
+```{r}
+all.equal(
+  flavonoid_selected |> 
+    mutate(flavones_sum = rowSums(
+      cbind(apigenin, luteolin))) |> 
+    pull(flavones_sum),
+  as.numeric(flavonoid_selected$flavones)
+)
+```
+
+What is there classifications? All numeric objects. 
+```{r}
+flavonoid_selected |> visdat::vis_dat()
+```
+
+```{r}
+flavonoid_selected |> inspectdf::inspect_num() |> inspectdf::show_plot()
+```
+
+All `flavonoid_selected` objects have there means and medians very far apart indicating high right skewing. This Comforters what we observed for their histograms.
+```{r}
+flavonoid_selected |> select(!SEQN) |>  summary()
+```
+
+Lots of participants have 0 Flavonoid intake.
+
+```{r}
+flavonoid_selected |> 
+  summarise(across(everything(), ~ sum(.x == 0, na.rm = TRUE))) |> 
+  pivot_longer(everything(), 
+               names_to = "Flavonoid", 
+               values_to = "n_zeros") |> 
+  arrange(-n_zeros)
+```
+
+
+ All obejcts are missing the same amount. Looks like the same participants with missing Flavonoid data.
+
+```{r}
+flavonoid_selected |> 
+  summarise(across(everything(), ~ sum(is.na(.x)))) |> 
+  pivot_longer(everything(),
+               names_to = "Flavonoid",
+               values_to = "n_missing")
+```
+
+
+
+
+
+
+
+
+## *CDC Public-use mortality files from National Death Index*
 
 <https://www.cdc.gov/nchs/linked-data/mortality-files/index.html>
 
@@ -846,7 +900,7 @@ dsn_class_fix <- dsn |>
 dsn_class_fix |> inspectdf::inspect_cat() |> inspectdf::show_plot()
 ```
 
-# Need the rest of the years for more data
+############Need the rest of the years for more data
 
 show factors Without NA's to better see the groups
 ```{r}
@@ -874,7 +928,8 @@ dsn |> inspectdf::inspect_num()
 ```
 
 
-# Merge nhanes and mortality data frames
+## Merge nhanes and mortality data frames
+############need to Merge all data sets.
 ```{r}
 # renaming seqn to SEQN to match NHANES
 dsn_rename <- dsn |> 
