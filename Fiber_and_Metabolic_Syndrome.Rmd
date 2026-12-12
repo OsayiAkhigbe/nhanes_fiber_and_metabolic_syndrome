@@ -1,7 +1,6 @@
 ---
 title: "Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018"
 output: html_document
-bibliography: rmarkdown.bib
 ---
 Data created: 2026-11-14
 
@@ -29,16 +28,19 @@ Analysis is preformed only on complete observations. (Complete Case Analysis)
 if (!require("pacman")) install.packages("pacman") # installs pacman if not yet installed
 pacman::p_load(                                    # loads the following packages. Auto installs missing packages.
   nhanesA, 
-  survey,   # Needed for the survey weighted moldes
-  #mice,    # I might do some sensitivity analysis at the end to compare results
+  survey,     # Needed for the survey weighted moldes
+  #mice,      # I might do some sensitivity analysis at the end to compare results
   tidyverse, 
   here,
   # installed but called with ::
   visdat, 
   inspectdf, 
   janitor,
-  haven,    # to import sas datasets
-  gt        # makes nice looking tables
+  haven,      # to import sas datasets
+  gt,         # makes nice looking tables
+
+  # Should this be included##############
+  rmarkdown
 )
 ```
 
@@ -257,11 +259,11 @@ nhanes_selected classifications
 nhanes_selected |> visdat::vis_dat()
 ```
 
-### reclassification
+### Reclassification
 
 ##################### is this rounded before cat?
 
-reclassify nhanes_selected
+reclassify `poverty_income_ratio`
 ```{r}
 nhanes_selected <- nhanes_selected |> 
   mutate(poverty_cat = 
@@ -272,9 +274,20 @@ nhanes_selected <- nhanes_selected |>
              poverty_income_ratio >= 4 ~ "high income"
                     )
         )
-
 janitor::tabyl(nhanes_selected, poverty_cat) |> 
-  gt::gt()
+  gt::gt() |> 
+  tab_header(
+    title = "Reclassifyed Poverty Income Ratio",
+    subtitle = "factors"
+  ) |> 
+  cols_label(
+    poverty_cat = "categorys",
+    valid_percent = "percent excluding NA's"
+  ) |> 
+  fmt_percent(
+    columns = c(percent, valid_percent)
+  ) |> 
+  tab_source_note(source_note = md("**Source:** CDC National Health and Nutrition Examination Survey"))
 ```
 
 
