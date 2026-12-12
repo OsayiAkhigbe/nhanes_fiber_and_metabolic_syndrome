@@ -612,34 +612,37 @@ all.equal(
 )
 ```
 
-What is there classifications? All numeric objects. 
+### What do the objects look like?
+
+The classification for all objects is numeric each with some missing values. A portion appear to have eaither complete data or completely missing data for Flavonoid. 
 ```{r}
 flavonoid_selected |> visdat::vis_dat()
 ```
 
+All data values are heavily right skewed. It appears most values are around 0
 ```{r}
 flavonoid_selected |> inspectdf::inspect_num() |> inspectdf::show_plot()
 ```
 
-All `flavonoid_selected` objects have there means and medians very far apart indicating high right skewing. This Comforters what we observed for their histograms.
+All `flavonoid_selected` objects have there means and medians very far apart indicating high right skewing. This confirms what we observed for their histograms.
 ```{r}
 flavonoid_selected |> select(!SEQN) |>  summary()
 ```
 
 Lots of participants have 0 Flavonoid intake.
-
 ```{r}
 flavonoid_selected |> 
+  select(!SEQN) |> 
   summarise(across(everything(), ~ sum(.x == 0, na.rm = TRUE))) |> 
   pivot_longer(everything(), 
                names_to = "Flavonoid", 
                values_to = "n_zeros") |> 
-  arrange(-n_zeros)
+  mutate(percent_0 = n_zeros/nrow(flavonoid_selected) * 100)
 ```
 
 
- All obejcts are missing the same amount. Looks like the same participants with missing Flavonoid data.
 
+All objects are missing the same amount. Might be the same participants with missing Flavonoid data.
 ```{r}
 flavonoid_selected |> 
   summarise(across(everything(), ~ sum(is.na(.x)))) |> 
@@ -647,7 +650,6 @@ flavonoid_selected |>
                names_to = "Flavonoid",
                values_to = "n_missing")
 ```
-
 
 
 
