@@ -1,4 +1,4 @@
-# Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018
+# Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018 {.tabset}
 
 2026-11-14
 
@@ -58,7 +58,7 @@ Function to download and save nhanes data frames if not already downloaded.
 ```{r}
 nhanes_data_grab <- function(file_name, codebook) {
   if(file.exists(here(".data_sets", paste0(file_name, ".rds")))) {  # if file given .rds exists 
-    #message("Loaded ", codebook,"...")                     ######### message probably not needed?
+    #message("Loaded ", codebook,"...")                   
     readRDS(here(".data_sets", paste0(file_name, ".rds")))          # load given .rds 
 } else {
     message("Downloading ", codebook,"...")
@@ -132,7 +132,7 @@ if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
   # Extract sas.EXE file using 7z
   system2(command = "7z", 
           args = c("x",
-                   "-y"
+                   "-y",
                    ".data_sets/flav_dr1tot_1718_sas.EXE",
                    "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
                    "-o./.data_sets"))
@@ -191,9 +191,7 @@ flavonoid_selected <- flavonoid |>
 )
 ```
 
-
-
-checking to make sure they add up
+Checking to make sure they add up.
 ```{r}
 # Check if there the same
 all.equal( 
@@ -206,9 +204,7 @@ all.equal(
   as.numeric(flavonoid_selected$flavanones))
 ```
 
-
-
-checking to make sure they add up. same step as with Flavanones
+Checking to make sure they add up. same step as with Flavanones
 ```{r}
 all.equal(
   flavonoid_selected |> 
@@ -219,6 +215,20 @@ all.equal(
 )
 ```
 
+# What is there classifications? All numeric objects. 
+```{r}
+flavonoid_selected |> visdat::vis_dat()
+```
+
+```{r}
+flavonoid_selected |> inspectdf::inspect_num() |> inspectdf::show_plot()
+```
+```{r}
+#flavonoid_selected |> summarise(across(everything(), ~ count(.x == 0, na.rm = TRUE)))
+
+flavonoid_selected |> count(apigenin == 0)
+
+```
 
 
 **Health behavior covariates included:**
@@ -845,9 +855,8 @@ dsn_class_fix |> na.omit() |> inspectdf::inspect_cat() |> inspectdf::show_plot()
 dsn_class_fix |> select(!SEQN) |> inspectdf::inspect_num() |> inspectdf::show_plot()
 ```
 
-
+Summary table of missingness
 ```{r}
-# Summary table of missingness
 dsn |> summarise(across(
   everything(), ~ sum(is.na(.x)))) |> 
   pivot_longer(everything(),
