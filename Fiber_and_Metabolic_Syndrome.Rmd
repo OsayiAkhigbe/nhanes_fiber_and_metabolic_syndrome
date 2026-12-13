@@ -1,5 +1,5 @@
 ---
-title: "Fiber and Metabolic Syndrome (MetS) from NHANES 2017-2018"
+title: "Association Between Fiber with CVD and All-Cause-Mortality (NHANES 2017-2018)"
 output: html_document
 ---
 Data created: 2026-11-14
@@ -22,29 +22,7 @@ Analysis is preformed only on complete observations. (Complete Case Analysis)
 
 - Large potions of data missing for several variables. Overcome by large sample.
 
-## Packages used
-
-```{r message=FALSE}
-if (!require("pacman")) install.packages("pacman") # installs pacman if not yet installed
-pacman::p_load(                                    # loads the following packages. Auto installs missing packages.
-  nhanesA, 
-  survey,     # Needed for the survey weighted moldes
-  #mice,      # I might do some sensitivity analysis at the end to compare results
-  tidyverse, 
-  here,
-  # installed but called with ::
-  visdat, 
-  inspectdf, 
-  janitor,
-  haven,      # to import sas datasets
-  gt,         # makes nice looking tables
-
-  # Should this be included##############
-  rmarkdown
-)
-```
-
-## Fiber Predictor Observed
+**Fiber Observed Predictor** 
 
 abstract: 
 
@@ -68,11 +46,44 @@ additional reclassification as Tertiles
 
 weakness. different types of fiber is not described ie soluble/insoluble fermentable etc...
 
-## Mortality Observed
+**Mortality Observed**
 
 all cause and CVD...
 
 probably not much to add here...
+
+
+**Covariates**
+
+adjusted for...
+
+BMI variable excluded...
+
+## Packages used
+
+```{r message=FALSE}
+if (!require("pacman")) install.packages("pacman") # installs pacman if not yet installed
+pacman::p_load(                                    # loads the following packages. Auto installs missing packages.
+  nhanesA, 
+  survey,     # Needed for the survey weighted moldes
+  #mice,      # I might do some sensitivity analysis at the end to compare results
+  tidyverse, 
+  here,
+  # installed but called with ::
+  visdat, 
+  inspectdf, 
+  janitor,
+  haven,      # to import sas datasets
+  gt,         # makes nice looking tables
+
+  # Should this be included##############
+  rmarkdown
+)
+```
+
+
+
+
 
 
 ## *CDC NHANES Data used*
@@ -80,6 +91,10 @@ probably not much to add here...
 The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
 
 ################describe what HNANES is...
+
+started in year...
+
+cross-sectional...
 
 **Data from NHANES 1999-2016 will be included later**
 
@@ -108,9 +123,7 @@ nhanes_data_grab <- function(file_name, codebook) {
 
 **Study's predictor**
 
-Total Fiber intake (g/day) from data file `DR1TOT_[years]` in Dietary Interview
-
-let: `dietary_fiber` = `DR1TFIBE`
+Total Fiber intake (g/day) from data file `DR1TOT_[years]` in Dietary Interview (let: `dietary_fiber` = `DR1TFIBE`)
 
 **Covariates:**
 
@@ -120,17 +133,92 @@ Energy (kcal) from `DR1TOT_[years]` in Dietary Interview (let: `energy` = `DR1TK
 "Dietary Interview - Total Nutrient Intakes, First Day"
 
 ```{r}
-diet <- nhanes_data_grab("diet", paest0("DR1TOT_", LETTERS[10])) 
+diet <- nhanes_data_grab("diet", paste0("DR1TOT_", LETTERS[10])) 
 ```
-
-
 
 
 **Health behavior covariates included:**
 
 - `smoking status` "(never, former, or current smoker)"
+
+information on Tobacco use and how it's defined can be found here 
+<https://www.cdc.gov/nchs/hus/sources-definitions/tobacco-use.htm>
+
+
+*never: *
+“Have you smoked at least 100 cigarettes in your entire life?” = (NO)
+
+`SMQ020` - Smoked at least 100 cigarettes in life (No = never)
+
+1 = Yes
+2 = No
+
+*former: *
+`SMQ020` - “Have you smoked at least 100 cigarettes in your entire life?” = (YES)
+
+`SMQ040` - If yes, “Do you smoke cigarettes now?” (NO)
+
+1 = Every day
+2 = Some days
+3 = Not at all
+
+*Current smoker: *
+“Have you smoked at least 100 cigarettes in your entire life?” = (YES)
+
+If yes, “Do you smoke cigarettes now?” (YES)
+
+
+
+```{r}
+smoke <- nhanes_data_grab("smoke", paste0("SMQ_", LETTERS[10]))
+```
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+SMOKE
+
+    Smoking status (Combination of SMQ020 (Have you smoked at least 100 cigarettes in your entire life?) and SMQ040 (Do you now smoke cigarettes?) in NHANES: equal to "Still Smoke" 
+    
+    if respondent answered "Yes" to SMQ020 and either "Every day" or "Some days" to SMQ040, equal to "Quit Smoke" 
+    
+    if respondent answered "Yes" to SMQ020 and "Not at all" to SMQ040, and equal to "Never Smoke" otherwise.)
+<https://search.r-project.org/CRAN/refmans/HDSinRdata/html/NHANESsample.html#1>
+
 	
 - `alcohol use` "(non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women)"
+
+
+
+
 	
 - `physical activity` "[assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)].physical activity [assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)]."
 
@@ -287,7 +375,10 @@ janitor::tabyl(nhanes_selected, poverty_cat) |>
   fmt_percent(
     columns = c(percent, valid_percent)
   ) |> 
-  tab_source_note(source_note = md("**Source:** CDC National Health and Nutrition Examination Survey"))
+  tab_source_note(source_note = md(
+    # I made the categorys based on the study. note sure if I should source CDC for this.##########
+    "**Source:** CDC National Health and Nutrition Examination Survey")
+    )
 ```
 
 
@@ -378,8 +469,7 @@ mets_df <- nhanes_selected |>
            hbp_check, 
            glu_check), 
      na.rm = TRUE)
-    
-  ) |> filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
+    ) |> filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
 ```
 
 
@@ -528,14 +618,14 @@ Found in many different plants including dried tea leaves and herbs like Chamomi
 citrus foods; cereals and legumes like Millet and sorghum.
 
 
+**Data used:**
+
 The Flavonoid Values for USDA Survey Foods and Beverages 2017-2018
 
 Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoids
 
 Downloading USDA data set from: 
 <https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
-
-SAS file extracted using 7z in Unix shell.
 ```{r}
 # Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
 if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
@@ -546,7 +636,7 @@ if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
   download.file(url = urls, 
                 destfile = here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))
   
-  # Extract sas.EXE file using 7z
+  # Extract sas.EXE file using 7z in Unix shell
   system2(command = "7z", 
           args = c("x",
                    "-y",
@@ -564,25 +654,25 @@ flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
 ```        
 
 
-what if i just use bash insted
+what if i just use bash insted?
 ```{bash }
-if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
-  echo "Already extracted...
-  "
-    ls -a .data_sets
-else
-  wget "https://www.ars.usda.gov/ARSUserFiles/
-  80400530/apps/flav_dr1tot_1718_sas.EXE" 
-  -P ".data_sets/flav_dr1tot_1718_sas.EXE";
-  
-  7z x -y .data_sets/flav_dr1tot_1718_sas.EXE flav_dr1tot_1718.sas7bdat -o./.data_sets;
-  
-  echo "Donwloading ..."
-  
-  ls -a .data_sets
-fi
-
-#rm .data_sets/flav_dr1tot_1718.sas7bdat
+#if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
+#  echo "Already extracted...
+#  "
+#    ls -a .data_sets
+#else
+#  wget "https://www.ars.usda.gov/ARSUserFiles/
+#  80400530/apps/flav_dr1tot_1718_sas.EXE" 
+#  -P ".data_sets/flav_dr1tot_1718_sas.EXE";
+#  
+#  7z x -y .data_sets/flav_dr1tot_1718_sas.EXE flav_dr1tot_1718.sas7bdat -o./.data_sets;
+#  
+#  echo "Donwloading ..."
+#  
+#  ls -a .data_sets
+#fi
+#
+##rm .data_sets/flav_dr1tot_1718.sas7bdat
 ```
 
 
@@ -634,7 +724,7 @@ all.equal(
 
 ### What do the objects look like?
 
-The classification for all objects is numeric each with some missing values. A portion appear to have eaither complete data or completely missing data for Flavonoid. 
+The classification for all objects is numeric each with some missing values. A portion appear to have either complete data or completely missing data for Flavonoid. 
 ```{r}
 flavonoid_selected |> visdat::vis_dat()
 ```
@@ -807,7 +897,7 @@ Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Li
 `ucod_leading` - underlying cause of death 
 
 **1 through 10 combined for all cause mortality (Primary outcome)**.
-
+missing = assumed alive or ineligible. So all cause mortality = !is.na()
 (needs change to factor) 
 
 - if `ucod_leading = 1` then **Diseases of heart (Secondary outcome**
