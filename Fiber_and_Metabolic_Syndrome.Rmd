@@ -175,20 +175,31 @@ smoke <- nhanes_data_grab("smoke", paste0("SMQ_", LETTERS[10]))
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+Mutate smoking status
+```{r}
+#smoking_status <- 
+smoke |> 
+  select(
+    SEQN = SEQN, 
+    smoked = SMQ020, 
+    still_smoke = SMQ040
+    ) |> 
+  mutate(
+    smoke_status = case_when(
+    # Never smoked 2
+    smoked == "No" ~ "never",
+    
+    # Former smoker
+    smoked == "Yes" & 
+      still_smoke == "Not at all" ~ "former",
+    
+    # Current smoker
+    (smoked == "Yes") & 
+      (still_smoke == "Some days" | 
+         still_smoke == "Every day") ~ "current"
+  )) |> 
+  gt::gt()
+```
 
 
 
