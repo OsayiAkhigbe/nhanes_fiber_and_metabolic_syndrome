@@ -217,8 +217,32 @@ smoking_status <- smoke |>
   ))
 ```
 
+Should there really be that much missing data for still_smoke
+```{r}
+smoking_status |> inspect_cat() |> show_plot()
 
-	
+```
+
+The difference between total `still_smoke` = `NA` & `smoked` = `No` should be equal to `smoked` = NA
+
+They are equal:
+```{r}
+abs(
+# number of NA's in still_smoke
+smoking_status |> 
+  filter(is.na(still_smoke)) |> 
+  nrow() -
+# number of No's in smoked
+smoking_status |> 
+  filter(smoked == "No") |> 
+  nrow()
+) == 
+# number of NA's in smoked
+smoking_status |> filter(is.na(smoked)) |> nrow()
+```
+
+
+
 - `alcohol use` "(non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women)"
 
 
