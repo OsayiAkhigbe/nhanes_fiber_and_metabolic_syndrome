@@ -139,46 +139,46 @@ diet <- nhanes_data_grab("diet", paste0("DR1TOT_", LETTERS[10]))
 
 **Health behavior covariates included:**
 
-- `smoking status` "(never, former, or current smoker)"
+smoker is classified as never, former, or current smoker
 
 information on Tobacco use and how it's defined can be found here 
 <https://www.cdc.gov/nchs/hus/sources-definitions/tobacco-use.htm>
-
-
-*never: *
-“Have you smoked at least 100 cigarettes in your entire life?” = (NO)
-
-`SMQ020` - Smoked at least 100 cigarettes in life (No = never)
-
-1 = Yes
-2 = No
-
-*former: *
-`SMQ020` - “Have you smoked at least 100 cigarettes in your entire life?” = (YES)
-
-`SMQ040` - If yes, “Do you smoke cigarettes now?” (NO)
-
-1 = Every day
-2 = Some days
-3 = Not at all
-
-*Current smoker: *
-“Have you smoked at least 100 cigarettes in your entire life?” = (YES)
-
-If yes, “Do you smoke cigarettes now?” (YES)
-
-
 
 ```{r}
 smoke <- nhanes_data_grab("smoke", paste0("SMQ_", LETTERS[10]))
 ```
 
+`smoking_status`
+
+`never`:
+
+`SMQ020` - Smoked at least 100 cigarettes in life (`No`)
+
+1 = Yes
+2 = No
+
+`former`:
+
+`SMQ020` - “Have you smoked at least 100 cigarettes in your entire life?” (`Yes`)
+
+`SMQ040` - If yes, “Do you smoke cigarettes now?” (`Not at all`)
+
+1 = Every day
+2 = Some days
+3 = Not at all
+
+`current`:
+
+`SMQ020` - “Have you smoked at least 100 cigarettes in your entire life?” (`Yes`)
+
+`SMQ040` - If yes, “Do you smoke cigarettes now?” (`Every day` or `Some days`)
+
+
 
 
 Mutate smoking status
 ```{r}
-#smoking_status <- 
-smoke |> 
+smoking_status <- smoke |> 
   select(
     SEQN = SEQN, 
     smoked = SMQ020, 
@@ -197,32 +197,9 @@ smoke |>
     (smoked == "Yes") & 
       (still_smoke == "Some days" | 
          still_smoke == "Every day") ~ "current"
-  )) |> 
-  gt::gt()
+  ))
 ```
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-SMOKE
-
-    Smoking status (Combination of SMQ020 (Have you smoked at least 100 cigarettes in your entire life?) and SMQ040 (Do you now smoke cigarettes?) in NHANES: equal to "Still Smoke" 
-    
-    if respondent answered "Yes" to SMQ020 and either "Every day" or "Some days" to SMQ040, equal to "Quit Smoke" 
-    
-    if respondent answered "Yes" to SMQ020 and "Not at all" to SMQ040, and equal to "Never Smoke" otherwise.)
-<https://search.r-project.org/CRAN/refmans/HDSinRdata/html/NHANESsample.html#1>
 
 	
 - `alcohol use` "(non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women)"
