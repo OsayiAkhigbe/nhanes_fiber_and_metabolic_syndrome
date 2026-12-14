@@ -141,40 +141,57 @@ diet <- nhanes_data_grab("diet", paste0("DR1TOT_", LETTERS[10]))
 
 smoker is classified as never, former, or current smoker
 
-information on Tobacco use and how it's defined can be found here 
+information on Tobacco use and how it's defined can be found here: 
 <https://www.cdc.gov/nchs/hus/sources-definitions/tobacco-use.htm>
 
 ```{r}
 smoke <- nhanes_data_grab("smoke", paste0("SMQ_", LETTERS[10]))
 ```
 
-`smoking_status`
+Two questions are asked:
 
-`never`:
+“Have you smoked at least 100 cigarettes in your entire life?” 
 
-`SMQ020` - Smoked at least 100 cigarettes in life (`No`)
+With responses found in object `SMQ020` (Let: `smoked` = `SMQ020`).
 
-1 = Yes
-2 = No
+factor options are:
 
-`former`:
+- 1 = Yes
+- 2 = No
 
-`SMQ020` - “Have you smoked at least 100 cigarettes in your entire life?” (`Yes`)
+If yes to the first question, another question is asked.
 
-`SMQ040` - If yes, “Do you smoke cigarettes now?” (`Not at all`)
+“Do you smoke cigarettes now?”
 
-1 = Every day
-2 = Some days
-3 = Not at all
+With responses found in object `SMQ040` (Let: `still_smoke` = `SMQ040`)
 
-`current`:
+factor options are:
 
-`SMQ020` - “Have you smoked at least 100 cigarettes in your entire life?” (`Yes`)
+- 1 = Every day
+- 2 = Some days
+- 3 = Not at all
 
-`SMQ040` - If yes, “Do you smoke cigarettes now?” (`Every day` or `Some days`)
+`smoking_status` can either be never, former or current. 
 
+*if* `never` then:
 
+- `smoked` is `No` - “Have you smoked at least 100 cigarettes in your entire life?”
 
+*if* `former` then:
+
+- `smoked` is `Yes` - “Have you smoked at least 100 cigarettes in your entire life?”
+
+*and*
+
+- `still_smoke` is `Not at all` - “Do you smoke cigarettes now?”
+
+*if* `current` then:
+
+- `smoked` is `Yes` - “Have you smoked at least 100 cigarettes in your entire life?”
+
+*and* 
+
+- `still_smoke` is `Every day` or `Some days` - If yes, “Do you smoke cigarettes now?”
 
 Mutate smoking status
 ```{r}
