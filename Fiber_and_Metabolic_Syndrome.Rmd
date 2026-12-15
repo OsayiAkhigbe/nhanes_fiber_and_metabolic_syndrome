@@ -194,7 +194,7 @@ factor options are:
 
 - `still_smoke` is `Every day` or `Some days` - If yes, “Do you smoke cigarettes now?”
 
-Mutate smoking status
+Make new smoke_status variable that can be Never, Former or Current.
 ```{r}
 smoking_status <- smoke |> 
   select(
@@ -214,7 +214,7 @@ smoking_status <- smoke |>
     # Current smoker
     (smoked == "Yes") & 
       (still_smoke == "Some days" | 
-         still_smoke == "Every day") ~ "Now"
+         still_smoke == "Every day") ~ "Current"
   ))
 ```
 
@@ -246,11 +246,11 @@ smoking_status |> filter(is.na(smoked)) |> nrow()
 
 Alcohol use is classified as Never, Former, Mild, Moderate, Heavy, Missing
 
-- `alcohol use`
+- `alcohol_use`
 
 probably from: Alcohol Use (`ALQ_J`)
 
-`Never`
+`never`
 “Have you ever had any alcoholic beverage to drink—more than just a few sips?”
 <https://www.cdc.gov/nchs/hus/sources-definitions/alcohol-consumption.htm>
 
@@ -261,7 +261,7 @@ then `ALQ111` = `No` - Ever had a drink of any kind of alcohol
 
 
 
-`Former`
+`former`
 *probably*##################
 
 `ALQ111` = `Yes` - Ever had a drink of any kind of alcohol
@@ -284,7 +284,7 @@ or after including 1999 - 2015 years data, I'll compare with the study
 
 
 
-`Heavy`
+`heavy`
 "heavy use of alcohol is defined for males as drinking five or more drinks on the same occasion (that is, at the same time or within a couple of hours of each other) and for females as drinking four or more drinks on the same occasion on each of 5 or more days in the past 30 days. "
 
 "Heavy alcohol users also are defined as binge users of alcohol. Respondents are asked about the number of days they had five or more drinks (for males) or four or more drinks (for females) on the same occasion if they reported last using any alcohol in the past 30 days. "
@@ -302,6 +302,41 @@ alcohol use (non-drinker, moderate drinker, or heavy drinker; with heavy drinkin
 ```{r}
 alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 ```
+
+both varibles are factors
+```{r}
+alq |> 
+  select(
+    SEQN = SEQN,
+    ever_drink = ALQ111,
+    drink_frequency = ALQ121
+  ) |> 
+  vis_dat()
+```
+
+What do the factor variables look like?
+```{r}
+alq |> 
+  select(
+    SEQN = SEQN,
+    ever_drink = ALQ111,
+    drink_frequency = ALQ121
+  ) |> 
+  inspectdf::inspect_cat() |> inspectdf::show_plot()
+```
+closer look
+```{r}
+alq |> 
+  select(
+    drink_frequency = ALQ121
+  ) |> 
+  janitor::tabyl(drink_frequency) |> 
+  arrange(-n)
+```
+
+
+
+
 
 
 	
