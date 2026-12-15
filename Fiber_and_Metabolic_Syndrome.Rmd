@@ -116,7 +116,8 @@ nhanes_data_grab <- function(file_name, codebook) {
     message("Downloading ", codebook,"...")
     nhanes(codebook) |>     # Download data frame
       saveRDS(here(         # Save data frame to disk in hidden folder
-      ".data_sets/", paste0(file_name, ".rds")))  
+      ".data_sets/", paste0(file_name, ".rds"))) 
+    readRDS(here(".data_sets", paste0(file_name, ".rds")))          # load given .rds
   }
 }
 ```
