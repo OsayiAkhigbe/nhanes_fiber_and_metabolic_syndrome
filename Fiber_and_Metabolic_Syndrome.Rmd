@@ -100,7 +100,10 @@ cross-sectional...
 
 Create directory (hidden for Unix and git) to store all downloaded data sets
 ```{r}
-if (!here(".data_sets") |> file.exists()) {
+# if .data_sets doesn't exist
+if (!here(".data_sets") |> 
+    file.exists()) {
+# create .data_sets directory
   dir.create(here(".data_sets"))
 } 
 ```
@@ -220,7 +223,9 @@ smoking_status <- smoke |>
 
 Should there really be that much missing data for still_smoke
 ```{r}
-smoking_status |> inspect_cat() |> show_plot()
+smoking_status |> 
+  inspect_cat() |> 
+  show_plot()
 
 ```
 
@@ -238,8 +243,10 @@ smoking_status |>
   filter(smoked == "No") |> 
   nrow()
 ) == 
-# number of NA's in smoked
-smoking_status |> filter(is.na(smoked)) |> nrow()
+  # number of NA's in smoked
+  smoking_status |> 
+  filter(is.na(smoked)) |> 
+  nrow()
 ```
 
 
@@ -322,7 +329,8 @@ alq |>
     ever_drink = ALQ111,
     drink_frequency = ALQ121
   ) |> 
-  inspectdf::inspect_cat() |> inspectdf::show_plot()
+  inspectdf::inspect_cat() |> 
+  inspectdf::show_plot()
 ```
 closer look
 ```{r}
@@ -464,7 +472,8 @@ nhanes_selected |> names()
 
 nhanes_selected classifications
 ```{r}
-nhanes_selected |> visdat::vis_dat()
+nhanes_selected |> 
+  visdat::vis_dat()
 ```
 
 ### Reclassification
@@ -589,7 +598,8 @@ mets_df <- nhanes_selected |>
            hbp_check, 
            glu_check), 
      na.rm = TRUE)
-    ) |> filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
+    ) |> 
+  filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
 ```
 
 
@@ -605,8 +615,9 @@ janitor::tabyl(mets_df, n_criteria)
 ```{r}
 # full n_criteria subset accounted for
 janitor::tabyl(mets_df, n_criteria) |> 
-  select(n) |> colSums() == 
-  mets_df |> count()
+  select(n) |> 
+  colSums() == mets_df |>
+                 count()
 ```
 
 ##########################find a btter way to test then viewing...
@@ -632,8 +643,8 @@ Comparing the hole set to the MetS set
 
 Hole set
 ```{r}
-nhanes_selected |> select(
-  !c(SEQN)) |> 
+nhanes_selected |> 
+  select(!c(SEQN)) |> 
     inspectdf::inspect_num() |> 
     inspectdf::show_plot()
 ```
@@ -642,8 +653,11 @@ MetS set (All participants meet the ATP III criteria for metabolic syndrome)
 
 There is a heavy right skew for glucose, triglycerides and dietary_fiber
 ```{r}
-mets_df |> select(
-  !c(SEQN, n_criteria)) |> 
+mets_df |> 
+  select(!c(
+    SEQN, 
+    n_criteria
+    )) |> 
   inspectdf::inspect_num() |> 
   inspectdf::show_plot()
 ```
@@ -651,60 +665,70 @@ mets_df |> select(
 
 ```{r}
 # check classes
-mets_df |> visdat::vis_dat()
+mets_df |> 
+  visdat::vis_dat()
 ```
 
 ### Missingness
 ```{r}
 # *** logical objects ***
 # I will be excluding Missing data to replication the study
-mets_df |> select(
-  ends_with("_check")) |> 
+mets_df |> 
+  select(ends_with("_check")) |> 
   inspectdf::inspect_cat() |> 
   inspectdf::show_plot()
 ```
 
 ```{r}
-mets_df$glu_check |> janitor::tabyl() # glu_check has more missing then FALSE
+mets_df$glu_check |> 
+  janitor::tabyl() # glu_check has more missing then FALSE
 ```
 
 ```{r}
-mets_df$hbp_check |> janitor::tabyl() # hbp_check has more missing then FALSE
+mets_df$hbp_check |> 
+  janitor::tabyl() # hbp_check has more missing then FALSE
 ```
 
 ```{r}
-mets_df$trig_check |> janitor::tabyl() # trig_check has 25.23% missing data
+mets_df$trig_check |> 
+  janitor::tabyl() # trig_check has 25.23% missing data
 ```
 
 ```{r}
 # *** factor objects ***
-mets_df |> select(
-  !ends_with("_check")) |> 
+mets_df |> 
+  select(!ends_with("_check")) |> 
   inspectdf::inspect_cat() |> 
   inspectdf::show_plot()
 ```
 
 `education` has 0.83% of it's data missing
 ```{r}
-mets_df$education |> janitor::tabyl()
+mets_df$education |> 
+  janitor::tabyl()
 ```
 
 `prescription_for_HBP` has 40.78% of it's data missing
 ```{r}
-mets_df$prescription_for_HBP |> janitor::tabyl()
+mets_df$prescription_for_HBP |> 
+  janitor::tabyl()
 ```
 
 table of missingness for numeric objects
 ```{r}
 mets_df |> 
-  select(where(is.numeric) & !c(SEQN, n_criteria)) |> 
+  select(
+    where(is.numeric) & 
+    !c(SEQN, n_criteria)
+    ) |> 
   summarise(across(everything(), ~ sum(is.na(.x)))) |> 
   pivot_longer(everything(),
                names_to = "numeric_objects",
                values_to = "n_missing") |> 
-  mutate(percent_missing = 
-           (n_missing / nrow(mets_df) * 100) |> 
-           round(2)) |> 
+  mutate(
+    percent_missing = 
+      (n_missing / nrow(mets_df) * 100) |> 
+      round(2)) |> 
   arrange(-n_missing)
 ```
 
@@ -775,7 +799,7 @@ flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
 
 
 what if i just use bash insted?
-```{bash }
+```{bash}
 #if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
 #  echo "Already extracted...
 #  "
@@ -814,8 +838,7 @@ flavonoid_selected <- flavonoid |>
     # Flavones
     flavones = dr1t_fl_ones,     # flavones = apigenin + luteolin
     apigenin = dr1t_fl770,
-    luteolin = dr1t_fl773
-)
+    luteolin = dr1t_fl773)
 ```
 
 Checking to make sure Flavanones equals the sum of Eriodictyol, Hesperetin and Naringenin.
@@ -828,7 +851,9 @@ all.equal(
       cbind(eriodictyol, hesperetin, naringenin))) |> 
     # turn into a plane numeric vector just like how flavanones is being pulled
     pull(flavanones_sum), 
-  as.numeric(flavonoid_selected$flavanones))
+  # second all.equal argument
+  as.numeric(flavonoid_selected$flavanones)
+  )
 ```
 
 Checking to make sure Flavones equals the sum of Apigenin and Luteolin.
@@ -839,7 +864,7 @@ all.equal(
       cbind(apigenin, luteolin))) |> 
     pull(flavones_sum),
   as.numeric(flavonoid_selected$flavones)
-)
+  )
 ```
 
 ### What do the objects look like?
