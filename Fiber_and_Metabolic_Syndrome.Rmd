@@ -197,7 +197,7 @@ factor options are:
 
 - `still_smoke` is `Every day` or `Some days` - If yes, “Do you smoke cigarettes now?”
 
-Make new smoke_status variable that can be Never, Former or Current.
+Make new smoke_status variable that can be ever, Former or Current.
 ```{r}
 smoking_status <- smoke |> 
   select(
@@ -218,20 +218,19 @@ smoking_status <- smoke |>
     (smoked == "Yes") & 
       (still_smoke == "Some days" | 
          still_smoke == "Every day") ~ "Current"
-  ))
+    ))
 ```
 
-Should there really be that much missing data for still_smoke
+Should there really be that much missing data for still_smoke?
 ```{r}
 smoking_status |> 
   inspect_cat() |> 
   show_plot()
-
 ```
 
 The difference between total `still_smoke` = `NA` & `smoked` = `No` should be equal to `smoked` = NA
 
-They are equal:
+They are equal. So yes, this much missingness is expected. most of the missingness comes from the `smoked` equals `No`. So you cna't still smoke if you never started smoking. 
 ```{r}
 abs(
 # number of NA's in still_smoke
@@ -242,9 +241,8 @@ smoking_status |>
 smoking_status |> 
   filter(smoked == "No") |> 
   nrow()
-) == 
-  # number of NA's in smoked
-  smoking_status |> 
+# number of NA's in smoked
+) == smoking_status |> 
   filter(is.na(smoked)) |> 
   nrow()
 ```
@@ -255,8 +253,36 @@ Alcohol use is classified as Never, Former, Mild, Moderate, Heavy, Missing
 
 - `alcohol_use`
 
-probably from: Alcohol Use (`ALQ_J`)
+probably from the Questionnaire data: Alcohol Use (`ALQ_J`)
 
+The study was unclear about there alcohol use categories. 
+
+I'm going to be using the classifications based on a NESR 2020 review. Alcohol Consumption and All-Cause Mortality Systematic Review: <https://www.ncbi.nlm.nih.gov/books/NBK579064/>
+
+they referenced a study called:
+
+Bergmann, 2013
+Prospective Cohort Study,
+European Prospective
+Investigation into Cancer and
+nutrition (EPIC)
+Denmark, France, Germany,
+Greece, Italy, Netherlands,
+Spain, and UK
+N=380,395
+
+Information was grabed
+
+Baseline: 1992-2000
+Follow-up: 12.6y
+Average intake: glasses/d by
+beverage type, converted to
+g/d—reflects past year avg and
+avg during each prior decade
+of life
+
+ Never: no alcohol use at all
+points in time
 `never`
 “Have you ever had any alcoholic beverage to drink—more than just a few sips?”
 <https://www.cdc.gov/nchs/hus/sources-definitions/alcohol-consumption.htm>
@@ -265,6 +291,35 @@ then `ALQ111` = `No` - Ever had a drink of any kind of alcohol
 
 - Yes
 - No
+
+ Former light to moderate:
+≤60 g/d (men) or ≤30 g/d
+(women) in the past but not
+at time of enrollment
+ Former heavy: >60 g/d
+(men) or >30 g/d (women) in
+the past but not at time of
+enrollment
+
+
+
+
+ Light (REF): ≤2 g/d (men)
+or ≤1 g/d (women)
+
+ Below rec. limits: ≤24 g/d
+(men) or ≤12 g/d (women)
+
+ Light to moderate: ≤60 g/d
+(men) or ≤30 g/d (women)
+
+ Occasionally heavy: >60 g/d
+(men) or >30 g/d (women)
+
+ Heavy: >60 g/d (men) or >30
+g/d (women)
+
+
 
 
 
@@ -277,10 +332,10 @@ and
 
 `ALQ121` = `0` - Past 12 mo how often have alcohol drink
 
-- 0 = `Never in the last year`
+- `0` = `Never in the last year`
 
 
-*Mild*, *Moderate*,
+*Mild*, *Moderate*, #######################
 
 probably use this to build the category. 
 Need to find other studies that use the same categories that do define there cut offs.
@@ -304,8 +359,11 @@ or
 `ALQ151` - Ever have 4/5 or more drinks every day?
 
 
+
+
 alcohol use (non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women) 
 
+Lets Download the data:
 ```{r}
 alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 ```
@@ -467,7 +525,8 @@ nhanes_selected <- demo |>
     prescription_for_HBP = BPQ050A
   )
 
-nhanes_selected |> names()
+nhanes_selected |> 
+  names()
 ```
 
 nhanes_selected classifications
@@ -504,9 +563,11 @@ janitor::tabyl(nhanes_selected, poverty_cat) |>
   fmt_percent(
     columns = c(percent, valid_percent)
   ) |> 
-  tab_source_note(source_note = md(
+  tab_source_note(
+    source_note = md(
     # I made the categorys based on the study. note sure if I should source CDC for this.##########
-    "**Source:** CDC National Health and Nutrition Examination Survey")
+    "**Source:** CDC National Health and Nutrition Examination Survey"
+    )
     )
 ```
 
@@ -522,15 +583,19 @@ nhanes_selected <- nhanes_selected |>
     fiber_tertiles = dietary_fiber |> ntile(3),  
     
     # change name 
-    fiber_tertiles = 
-      factor(fiber_tertiles, 
-             levels = c(1, 2, 3), 
-             labels = c("Tertile1", 
-                        "Tertile2", 
-                        "Tertile3"))
+    fiber_tertiles = factor(
+      fiber_tertiles, 
+      levels = c(1, 2, 3), 
+      labels = c(
+        "Tertile1", 
+        "Tertile2", 
+        "Tertile3"
+        )
+      )
  )
 
-janitor::tabyl(nhanes_selected, fiber_tertiles) |> gt::gt()
+janitor::tabyl(nhanes_selected, fiber_tertiles) |> 
+  gt::gt()
 ```
 
 ranges of each tertiles
@@ -592,12 +657,15 @@ mets_df <- nhanes_selected |>
     
     # "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
     n_criteria = rowSums(
-     cbind(waist_check, 
-           trig_check, 
-           hdl_check,
-           hbp_check, 
-           glu_check), 
-     na.rm = TRUE)
+      cbind(
+        waist_check,
+        trig_check, 
+        hdl_check,
+        hbp_check, 
+        glu_check
+        ), 
+      na.rm = TRUE
+      )
     ) |> 
   filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
 ```
@@ -644,7 +712,7 @@ Comparing the hole set to the MetS set
 Hole set
 ```{r}
 nhanes_selected |> 
-  select(!c(SEQN)) |> 
+  select(!SEQN) |> 
     inspectdf::inspect_num() |> 
     inspectdf::show_plot()
 ```
@@ -654,10 +722,7 @@ MetS set (All participants meet the ATP III criteria for metabolic syndrome)
 There is a heavy right skew for glucose, triglycerides and dietary_fiber
 ```{r}
 mets_df |> 
-  select(!c(
-    SEQN, 
-    n_criteria
-    )) |> 
+  select(!c(SEQN, n_criteria)) |> 
   inspectdf::inspect_num() |> 
   inspectdf::show_plot()
 ```
@@ -722,13 +787,16 @@ mets_df |>
     !c(SEQN, n_criteria)
     ) |> 
   summarise(across(everything(), ~ sum(is.na(.x)))) |> 
-  pivot_longer(everything(),
-               names_to = "numeric_objects",
-               values_to = "n_missing") |> 
+  pivot_longer(
+    everything(),
+    names_to = "numeric_objects",
+    values_to = "n_missing"
+    ) |> 
   mutate(
     percent_missing = 
       (n_missing / nrow(mets_df) * 100) |> 
-      round(2)) |> 
+      round(2)
+    ) |> 
   arrange(-n_missing)
 ```
 
@@ -770,30 +838,42 @@ Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoids
 
 Downloading USDA data set from: 
 <https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
+
+Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
 ```{r}
-# Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
-if (!file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))) {
+if (
+  !file.exists(
+    here::here(".data_sets/flav_dr1tot_1718.sas7bdat")
+    )) {
   # location of sas data set
   urls = "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE"
   
   # Download data set from USDA food and nutrient database
-  download.file(url = urls, 
-                destfile = here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))
+  download.file(
+    url = urls, 
+    destfile = here::here(".data_sets/flav_dr1tot_1718_sas.EXE")
+    )
   
   # Extract sas.EXE file using 7z in Unix shell
-  system2(command = "7z", 
-          args = c("x",
-                   "-y",
-                   ".data_sets/flav_dr1tot_1718_sas.EXE",
-                   "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
-                   "-o./.data_sets"))
+  system2(
+    command = "7z", 
+    args = c("x",
+             "-y",
+             ".data_sets/flav_dr1tot_1718_sas.EXE",
+             "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
+             "-o./.data_sets")
+    )
   
   # remove .EXE file
-  system2(command = "rm",
-          args = ".data_sets/flav_dr1tot_1718_sas.EXE")
+  system2(
+    command = "rm",
+    args = ".data_sets/flav_dr1tot_1718_sas.EXE"
+    )
 }
+```
 
-# Importing SAS file for R
+Importing SAS file for R
+```{r}
 flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
 ```        
 
@@ -863,6 +943,7 @@ all.equal(
     mutate(flavones_sum = rowSums(
       cbind(apigenin, luteolin))) |> 
     pull(flavones_sum),
+  
   as.numeric(flavonoid_selected$flavones)
   )
 ```
@@ -871,17 +952,22 @@ all.equal(
 
 The classification for all objects is numeric each with some missing values. A portion appear to have either complete data or completely missing data for Flavonoid. 
 ```{r}
-flavonoid_selected |> visdat::vis_dat()
+flavonoid_selected |> 
+  visdat::vis_dat()
 ```
 
 All data values are heavily right skewed. It appears most values are around 0
 ```{r}
-flavonoid_selected |> inspectdf::inspect_num() |> inspectdf::show_plot()
+flavonoid_selected |> 
+  inspectdf::inspect_num() |> 
+  inspectdf::show_plot()
 ```
 
 All `flavonoid_selected` objects have there means and medians very far apart indicating high right skewing. This confirms what we observed for their histograms.
 ```{r}
-flavonoid_selected |> select(!SEQN) |>  summary()
+flavonoid_selected |> 
+  select(!SEQN) |>  
+  summary()
 ```
 
 Lots of participants have 0 Flavonoid intake.
@@ -889,9 +975,11 @@ Lots of participants have 0 Flavonoid intake.
 flavonoid_selected |> 
   select(!SEQN) |> 
   summarise(across(everything(), ~ sum(.x == 0, na.rm = TRUE))) |> 
-  pivot_longer(everything(), 
-               names_to = "Flavonoid", 
-               values_to = "n_zeros") |> 
+  pivot_longer(
+    everything(), 
+    names_to = "Flavonoid", 
+    values_to = "n_zeros"
+    ) |> 
   mutate(percent_0 = n_zeros/nrow(flavonoid_selected) * 100) |> 
   gt::gt()
 ```
@@ -902,9 +990,11 @@ All objects are missing the same amount. Might be the same participants with mis
 ```{r}
 flavonoid_selected |> 
   summarise(across(everything(), ~ sum(is.na(.x)))) |> 
-  pivot_longer(everything(),
-               names_to = "Flavonoid",
-               values_to = "n_missing") |> 
+  pivot_longer(
+    everything(),
+    names_to = "Flavonoid",
+    values_to = "n_missing"
+    ) |> 
   gt::gt()
 ```
 
@@ -933,9 +1023,11 @@ urls <- c()       # Prevents duplicates in the event of rerunning code
 
 # Makes a vector of urls with the selected mortality years
 for (mortality_data_year in mortality_data_years) {
-  urls <- c(urls, paste0("https://ftp.cdc.gov/pub/Health_Statistics/",
-                         "NCHS/datalinkage/linked_mortality/NHANES_", 
-                         mortality_data_year, "_MORT_2019_PUBLIC.dat"))
+  urls <- c(urls, paste0(
+    "https://ftp.cdc.gov/pub/Health_Statistics/",
+    "NCHS/datalinkage/linked_mortality/NHANES_", 
+    mortality_data_year, "_MORT_2019_PUBLIC.dat"
+    ))
 }
 
 ########### Move download method out here
@@ -1000,7 +1092,8 @@ dsn <- read_fwf(file=srvyin,
  
 data header
 ```{r}
-dsn |> head()
+dsn |> 
+  head()
 ```
 ### *What do the variables mean?*
 ### **look for Mortality (all-cause, CVD-specific)**
@@ -1087,16 +1180,21 @@ missing = assumed alive or ineligible. So all cause mortality = !is.na()
 
 
 ```{r}
-dsn |> names()
+dsn |> 
+  names()
 ```
 
 
 All data values are of class integer
 ```{r}
-dsn |> visdat::vis_dat()
+dsn |> 
+  visdat::vis_dat()
 ```
+
+
 ```{r}
-dsn |> inspectdf::inspect_num() |> 
+dsn |> 
+  inspectdf::inspect_num() |> 
   inspectdf::show_plot()
 ```
 
@@ -1104,12 +1202,13 @@ How many unique values are there for each object?
 
 looks like all but permth_int and permth_exm are factors
 ```{r}
-dsn |> summarise(
-  across(everything(), 
-         ~ .x |> n_distinct())) |> 
-  pivot_longer(everything(),
-               names_to = "var",
-               values_to = "unique_values")
+dsn |> 
+  summarise(across(everything(), ~ n_distinct(.x))) |> 
+  pivot_longer(
+    everything(),               
+    names_to = "var",  
+    values_to = "unique_values"
+    )
 ```
 
 ### reclassification
@@ -1121,69 +1220,87 @@ dsn_class_fix <- dsn |>
   mutate(
     .keep = "none",
     SEQN = seqn,
-    eligstat = 
-      factor(eligstat, 
-             levels = c(1, 2, 3), 
-             labels = c("eligible", 
-                        "not available (child)", 
-                        "ineligible")),
-    mortstat = 
-      factor(mortstat,
-             levels = c(0, 1),
-             labels = c("Assumed alive", 
-                        "Assumed deceased")),
-    ucod_leading = 
-      factor(ucod_leading,
-             levels = c(1:10),
-             labels = c("Diseases of heart",
-                        "Malignant neoplasms",
-                        "Chronic lower respiratory diseases",
-                        "Accidents (unintentional)",
-                        "Cerebrovascular diseases",
-                        "Alzheimer’s disease",
-                        "Diabetes mellitus",
-                        "Influenza and pneumonia",
-                        "Nephritis, nephrotic syndrome and nephrosis",
-                        "All other causes (residual)")),
-    diabetes = 
-      factor(diabetes,
-             levels = c(0, 1),
-             labels = c("No", "Yes")),
-    hyperten = 
-      factor(hyperten,
-             levels = c(0, 1),
-             labels = c("No", "Yes")),
+    eligstat = factor(
+      eligstat, 
+      levels = c(1, 2, 3), 
+      labels = c("eligible", 
+                 "not available (child)", 
+                 "ineligible")
+      ),
+    mortstat = factor(
+      mortstat,
+      levels = c(0, 1),
+      labels = c("Assumed alive", 
+                 "Assumed deceased")
+      ),
+    ucod_leading = factor(
+      ucod_leading,
+      levels = c(1:10),
+      labels = c("Diseases of heart",
+                 "Malignant neoplasms",
+                 "Chronic lower respiratory diseases",
+                 "Accidents (unintentional)",
+                 "Cerebrovascular diseases",
+                 "Alzheimer’s disease",
+                 "Diabetes mellitus",
+                 "Influenza and pneumonia",
+                 "Nephritis, nephrotic syndrome and nephrosis",
+                 "All other causes (residual)")
+      ),
+    diabetes = factor(
+      diabetes,
+      levels = c(0, 1),
+      labels = c("No", "Yes")
+      ),
+    hyperten = factor(
+      hyperten,
+      levels = c(0, 1),
+      labels = c("No", "Yes")
+      ),
     permth_int = permth_int,
     permth_exm = permth_exm
   )
-dsn_class_fix |> inspectdf::inspect_cat() |> inspectdf::show_plot()
+```
+
+```{r}
+dsn_class_fix |> 
+  inspectdf::inspect_cat() |> 
+  inspectdf::show_plot()
 ```
 
 ############Need the rest of the years for more data
 
 show factors Without NA's to better see the groups
 ```{r}
-dsn_class_fix |> na.omit() |> inspectdf::inspect_cat() |> inspectdf::show_plot()
+dsn_class_fix |> na.omit() |> 
+  inspectdf::inspect_cat() |> 
+  inspectdf::show_plot()
 
 ```
 
 ```{r}
-dsn_class_fix |> select(!SEQN) |> inspectdf::inspect_num() |> inspectdf::show_plot()
+dsn_class_fix |> 
+  select(!SEQN) |> 
+  inspectdf::inspect_num() |> 
+  inspectdf::show_plot()
 ```
 
 Summary table of missingness
 ```{r}
-dsn |> summarise(across(
-  everything(), ~ sum(is.na(.x)))) |> 
-  pivot_longer(everything(),
-               names_to = "dsn",
-               values_to = "n_missing") |> 
+dsn |> 
+  summarise(across(everything(), ~ sum(is.na(.x)))) |> 
+  pivot_longer(
+    everything(),
+    names_to = "dsn",
+    values_to = "n_missing"
+    ) |> 
   mutate(percent_missing = n_missing/ nrow({{dsn}}) * 100) |> 
   arrange(-n_missing)
 ```
 
 ```{r}
-dsn |> inspectdf::inspect_num()
+dsn |> 
+  inspectdf::inspect_num()
 ```
 
 
@@ -1196,16 +1313,26 @@ dsn_rename <- dsn |>
 
 # Merge nhanes and mortality data frames
 merged_df <- nhanes_selected |> 
-  full_join(dsn_rename, by = "SEQN")
+  full_join(
+    dsn_rename, 
+    by = "SEQN"
+    )
 
 # checking merges were done correctly
 all.equal(
   # combined column names of nhanes_selected + dsn_rename
-  c(nhanes_selected |> names(),       
-    dsn_rename |> select(!"SEQN") |> names()),   # removing extra SEQN
+  c(
+    nhanes_selected |> 
+      names(),
+    dsn_rename |> 
+      select(!"SEQN") |> # removing extra SEQN
+      names()
+    ),   
   
   # identical to merged_df?
-  merged_df |> names())                           
+  merged_df |> 
+    names()
+  )                           
 
 ```
 
