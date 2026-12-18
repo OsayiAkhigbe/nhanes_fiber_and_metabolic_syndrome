@@ -248,78 +248,37 @@ smoking_status |>
 ```
 
 
-
 Alcohol use is classified as Never, Former, Mild, Moderate, Heavy, Missing
+
+heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women
 
 - `alcohol_use`
 
 probably from the Questionnaire data: Alcohol Use (`ALQ_J`)
 
-The study was unclear about there alcohol use categories. 
-
-I'm going to be using the classifications based on a NESR 2020 review. Alcohol Consumption and All-Cause Mortality Systematic Review: <https://www.ncbi.nlm.nih.gov/books/NBK579064/>
-
-they referenced a study called:
-
-Bergmann, 2013
-Prospective Cohort Study,
-European Prospective
-Investigation into Cancer and
-nutrition (EPIC)
-Denmark, France, Germany,
-Greece, Italy, Netherlands,
-Spain, and UK
-N=380,395
-
-Information was grabed
-
-Baseline: 1992-2000
-Follow-up: 12.6y
-Average intake: glasses/d by
-beverage type, converted to
-g/d—reflects past year avg and
-avg during each prior decade
-of life
-
- Never: no alcohol use at all
-points in time
-`never`
-“Have you ever had any alcoholic beverage to drink—more than just a few sips?”
-<https://www.cdc.gov/nchs/hus/sources-definitions/alcohol-consumption.htm>
-
-then `ALQ111` = `No` - Ever had a drink of any kind of alcohol
-
-- Yes
-- No
-
- Former light to moderate:
-≤60 g/d (men) or ≤30 g/d
-(women) in the past but not
-at time of enrollment
- Former heavy: >60 g/d
-(men) or >30 g/d (women) in
-the past but not at time of
-enrollment
 
 
+I'm going to be using the classifications based on a 2023 cross-sectional analysis:
+Association between daily alcohol consumption and serum alpha klotho levels among U.S. adults over 40 years old: a cross-sectional study
+
+<https://link.springer.com/article/10.1186/s12889-023-16830-1>
+
+"Alcohol consumption
+
+At the MEC, trained interviewers used the Computer−Assisted Personal Interviewing (CAPI) system method to ask about alcohol intake. Participants were classified into 5 alcohol consumption groups based on the self − reported survey for these questionnaires, as described in previous studies [20, 21]. These are
+
+classified as follows: 
 
 
- Light (REF): ≤2 g/d (men)
-or ≤1 g/d (women)
+1) never drinker (had < 12 drinks in a lifetime); 
 
- Below rec. limits: ≤24 g/d
-(men) or ≤12 g/d (women)
+2) former drinker (had ≥ 12 drinks in 1 year and did not drink last year, or did not drink last year but drank ≥ 12 drinks in a lifetime); 
 
- Light to moderate: ≤60 g/d
-(men) or ≤30 g/d (women)
+3) current light drinker (≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, or binge drinking [≥ 4 drinks/occasion for females, ≥ 5 drinks/occasion for males] on 1 day per month); 
 
- Occasionally heavy: >60 g/d
-(men) or >30 g/d (women)
+4) current moderate drinker (≤ 2 drinks per day for females, ≤ 3 drinks per day for males, or binge drinking on 2 ~ 5 days per month); 
 
- Heavy: >60 g/d (men) or >30
-g/d (women)
-
-
+5) current heavy drinker (≥ 3 drinks per day for females, ≥ 4 drinks per day for males, or binge drinking ≥ 5 days per month)."
 
 
 
