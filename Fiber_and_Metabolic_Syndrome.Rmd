@@ -125,6 +125,34 @@ nhanes_data_grab <- function(file_name, codebook) {
 }
 ```
 
+**Demographic covariates included:**
+
+age, sex, race, poverty income ratio, Education, from `DEMO_[years]` in Demographics Data 
+
+- "Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age." (Let: `age` = `RIDAGEYR`)
+
+- Sex denotes Male or Female. (Let: `sex` = `RIAGENDR`)
+
+- Race is:"This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans." (Let: `race` = `RIDRETH3`)
+
+- poverty income ratio is the ratio of family income to poverty (Let: `poverty_income_ratio` = `INDFMPIR`)
+
+  Grouped by: 
+  
+    - poor (<1.0) 
+    
+    - nearly poor (1.0–1.9) 
+    
+    - middle income (2.0–3.9)
+    
+    - high income (≥4.0)
+
+- Education for ages >= 20 "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?" (Let: `education` = `DMDEDUC2`)
+```{r}
+demo <- nhanes_data_grab("demo", paste0("DEMO_", LETTERS[10]))
+```
+
+
 **Study's predictor**
 
 Total Fiber intake (g/day) from data file `DR1TOT_[years]` in Dietary Interview (let: `dietary_fiber` = `DR1TFIBE`)
@@ -254,27 +282,30 @@ I'm going to be using the classifications based on a 2023 cross-sectional analys
 Association between daily alcohol consumption and serum alpha klotho levels among U.S. adults over 40 years old: a cross-sectional study
 <https://link.springer.com/article/10.1186/s12889-023-16830-1>
 
-`Never` "< 12 drinks in a lifetime" 
+`never` "< 12 drinks in a lifetime" 
 
 Data moved to Mobile Examination Center (MEC)?
 
-`Former` ≥ 12 drinks in 1 year and did not drink last year, 
+`former` ≥ 12 drinks in 1 year and did not drink last year, 
 or did not drink last year but drank ≥ 12 drinks in a lifetime" 
 
 Data moved to Mobile Examination Center (MEC)?
 
-`Mild` "≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, 
+`mild` "≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, 
 or binge drinking [≥ 4 drinks/occasion for females, ≥ 5 drinks/occasion for males] on 1 day per month" 
 
 
-`Moderate` "≤ 2 drinks per day for females, ≤ 3 drinks per day for males, 
+`moderate` "≤ 2 drinks per day for females, ≤ 3 drinks per day for males, 
 or binge drinking on 2 ~ 5 days per month);" 
 
-`Heavy` ≥ 3 drinks per day for females, ≥ 4 drinks per day for males, 
+`heavy` ≥ 3 drinks per day for females, ≥ 4 drinks per day for males, 
 or binge drinking ≥ 5 days per month)."
+
 
 CDC defines binge drinking as "Four or more drinks for women, or five or more drinks for men during an occasion."
 <https://www.cdc.gov/drink-less-be-your-best/facts-about-excessive-drinking/index.html>
+
+So the binge varaible is `ALQ170` - Past 30 days # times 4-5 drinks on an oc
 
 Lets Download the data:
 ```{r}
@@ -283,14 +314,26 @@ alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 
 both varibles are factors
 ```{r}
-alq |> 
+alq_sel <- alq |> 
   select(
     SEQN = SEQN,
-    ever_drink = ALQ111,
-    drink_frequency = ALQ121
-  ) |> 
+    binge = ALQ170,
+    
+  ) 
+#|> 
+#  mutate(
+#    mild = case_when()
+#  )
+
+```
+
+```{r}
+alq_sel |> 
   vis_dat()
 ```
+
+
+
 
 What do the factor variables look like?
 ```{r}
@@ -322,32 +365,6 @@ alq |>
 - `physical activity` "[assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)].physical activity [assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)]."
 
 
-**Demographic covariates included:**
-
-age, sex, race, poverty income ratio, Education, from `DEMO_[years]` in Demographics Data 
-
-- "Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age." (Let: `age` = `RIDAGEYR`)
-
-- Sex denotes Male or Female. (Let: `sex` = `RIAGENDR`)
-
-- Race is:"This is the race-ethnicity variable included in the demographics file since the 2011-2012 survey cycle to accommodate the oversample of Asian Americans." (Let: `race` = `RIDRETH3`)
-
-- poverty income ratio is the ratio of family income to poverty (Let: `poverty_income_ratio` = `INDFMPIR`)
-
-  Grouped by: 
-  
-    - poor (<1.0) 
-    
-    - nearly poor (1.0–1.9) 
-    
-    - middle income (2.0–3.9)
-    
-    - high income (≥4.0)
-
-- Education for ages >= 20 "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?" (Let: `education` = `DMDEDUC2`)
-```{r}
-demo <- nhanes_data_grab("demo", paste0("DEMO_", LETTERS[10]))
-```
 
 
 **Clinical covariates included:**
@@ -398,7 +415,7 @@ bpq <- nhanes_data_grab("bpq", "BPQ_J")
 ```
 
 
-*Merge all data sets by Sequence Number (SEQN) and select for veriabls of interest*
+*Merge all demographic data sets by Sequence Number (SEQN) and select for veriabls of interest*
 ```{r}
 nhanes_selected <- demo |>
   full_join(diet, by = "SEQN") |>
