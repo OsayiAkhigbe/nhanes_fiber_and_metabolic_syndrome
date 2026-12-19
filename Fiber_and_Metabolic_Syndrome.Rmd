@@ -229,8 +229,8 @@ Make new smoke_status variable that can be ever, Former or Current.
 ```{r}
 smoking_status <- smoke |> 
   select(
-    SEQN = SEQN, 
-    smoked = SMQ020, 
+    SEQN        = SEQN, 
+    smoked      = SMQ020, 
     still_smoke = SMQ040
     ) |> 
   mutate(
@@ -240,12 +240,15 @@ smoking_status <- smoke |>
     
     # Former smoker
     smoked == "Yes" & 
-      still_smoke == "Not at all" ~ "Former",
+    still_smoke == "Not at all" 
+    ~ "Former",
     
     # Current smoker
     (smoked == "Yes") & 
-      (still_smoke == "Some days" | 
-         still_smoke == "Every day") ~ "Current"
+      (
+        still_smoke == "Some days" | 
+        still_smoke == "Every day"
+        ) ~ "Current"
     ))
 ```
 
@@ -286,10 +289,16 @@ Association between daily alcohol consumption and serum alpha klotho levels amon
 
 Data moved to Mobile Examination Center (MEC)?
 
+replaced with `ALQ111` - Ever had a drink of any kind of alcohol
+
+
 `former` ≥ 12 drinks in 1 year and did not drink last year, 
 or did not drink last year but drank ≥ 12 drinks in a lifetime" 
 
 Data moved to Mobile Examination Center (MEC)?
+
+replaced with `ALQ111` - Ever had a drink of any kind of alcohol
+
 
 `mild` "≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, 
 or binge drinking [≥ 4 drinks/occasion for females, ≥ 5 drinks/occasion for males] on 1 day per month" 
@@ -312,23 +321,95 @@ Lets Download the data:
 alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 ```
 
-both varibles are factors
-```{r}
-alq_sel <- alq |> 
-  select(
-    SEQN = SEQN,
-    binge = ALQ170,
-    
-  ) 
-#|> 
-#  mutate(
-#    mild = case_when()
-#  )
 
+```{r}
+# need sex variable from demo
+full_join(
+  x  = demo, 
+  y  = alq, 
+  by = "SEQN"
+  ) |> 
+  select(
+    SEQN      = SEQN,
+    sex       = RIAGENDR,
+    binge     = ALQ170,    # Past 30 days # times 4-5 drinks on an oc
+    drink     = ALQ111,    # Ever had a drink of any kind of alcohol
+    avg_drink = ALQ130,    # Avg # alcohol drinks/day - past 12 mos
+    frq_drink = ALQ121,    # Past 12 mo how often have alcohol drink
+  )
 ```
 
 ```{r}
-alq_sel |> 
+alq_sel <- alq |> 
+  # need sex variable from demo data
+  full_join(
+    x  = demo, 
+    y  = alq, 
+    by = "SEQN"
+    ) |> 
+  select(
+    SEQN       = SEQN,
+    age        = RIDAGEYR,  # Need to exclude children
+    sex        = RIAGENDR,
+    drink      = ALQ111,    # Ever had a drink of any kind of alcohol
+    binge      = ALQ170,    # Past 30 days # times 4-5 drinks on an oc
+    day_drink  = ALQ130,    # Avg # alcohol drinks/day - past 12 mos
+    year_drink = ALQ121,    # Past 12 mo how often have alcohol drink
+    ) |> 
+  mutate(
+    alcohol_cat = case_when(
+      # evaluating with higher priority first. ############# not sure
+      
+      # Never: 
+      # "Ever had a drink of any kind of alcohol"
+      drink == "No" ~ "never",
+      
+      # Former: 
+      # "Ever had a drink of any kind of alcohol"
+      drink == "Yes" &
+      # "and did not drink last year"
+      year_drink == "Never in the last year"
+      ~ "former",
+      
+      # Mild: 
+      # ≤ 1 drink per day for females on average over the past year,
+      (sex == "Female" & day_drink %in% 0:1) | 
+      # ≤ 2 drinks per day for males on average over the past year,
+      (sex == "Male"   & day_drink %in% 0:2) |
+      # "or binge drinking on 1 day per month"
+      binge == 1
+      ~ "mild",
+      
+      # Moderate: 
+      # ≤ 2 drinks per day for females, 
+      (sex == "Female" & day_drink > 1 & day_drink <= 2) |
+      # ≤ 3 drinks per day for males, 
+      (sex == "Male" & day_drink > 2 & day_drink <= 3) |
+      # or binge drinking on 2 ~ 5 days per month
+      binge %in% c(2:5) ~ "moderate",
+      
+      # Heavy:
+      # ≥ 3 drinks per day for females, 
+      (sex == "Female" & day_drink >= 3) |
+      # ≥ 4 drinks per day for males, 
+      (sex == "Male" & day_drink >= 4) |
+      # or binge drinking ≥ 5 days per month).
+      binge >= 5 ~  "heavy"
+      ) |> 
+      as.factor()
+    ) |> 
+  # alcohol data only includes children
+  filter(age >= 18)
+
+janitor::tabyl(alq_sel, alcohol_cat)
+
+```
+
+
+
+
+```{r}
+ alq_sel|> 
   vis_dat()
 ```
 
@@ -337,7 +418,7 @@ alq_sel |>
 
 What do the factor variables look like?
 ```{r}
-alq |> 
+alq_sel |> 
   select(
     SEQN = SEQN,
     ever_drink = ALQ111,
@@ -472,8 +553,8 @@ nhanes_selected |>
 reclassify `poverty_income_ratio`
 ```{r}
 nhanes_selected <- nhanes_selected |> 
-  mutate(poverty_cat = 
-           case_when(
+  mutate(
+    poverty_cat = case_when(
              poverty_income_ratio < 1 ~ "poor",
              poverty_income_ratio >= 1 & poverty_income_ratio <= 1.9 ~ "nearly poor",
              poverty_income_ratio > 1.9 & poverty_income_ratio <= 3.9 ~ "middle income",
