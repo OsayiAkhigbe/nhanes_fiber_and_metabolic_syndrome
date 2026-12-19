@@ -250,77 +250,31 @@ smoking_status |>
 
 Alcohol use is classified as Never, Former, Mild, Moderate, Heavy, Missing
 
-heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women
-
-- `alcohol_use`
-
-probably from the Questionnaire data: Alcohol Use (`ALQ_J`)
-
-
-
 I'm going to be using the classifications based on a 2023 cross-sectional analysis:
 Association between daily alcohol consumption and serum alpha klotho levels among U.S. adults over 40 years old: a cross-sectional study
-
 <https://link.springer.com/article/10.1186/s12889-023-16830-1>
 
-"Alcohol consumption
+`Never` "< 12 drinks in a lifetime" 
 
-At the MEC, trained interviewers used the Computer−Assisted Personal Interviewing (CAPI) system method to ask about alcohol intake. Participants were classified into 5 alcohol consumption groups based on the self − reported survey for these questionnaires, as described in previous studies [20, 21]. These are
+Data moved to Mobile Examination Center (MEC)?
 
-classified as follows: 
+`Former` ≥ 12 drinks in 1 year and did not drink last year, 
+or did not drink last year but drank ≥ 12 drinks in a lifetime" 
 
+Data moved to Mobile Examination Center (MEC)?
 
-1) never drinker (had < 12 drinks in a lifetime); 
-
-2) former drinker (had ≥ 12 drinks in 1 year and did not drink last year, or did not drink last year but drank ≥ 12 drinks in a lifetime); 
-
-3) current light drinker (≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, or binge drinking [≥ 4 drinks/occasion for females, ≥ 5 drinks/occasion for males] on 1 day per month); 
-
-4) current moderate drinker (≤ 2 drinks per day for females, ≤ 3 drinks per day for males, or binge drinking on 2 ~ 5 days per month); 
-
-5) current heavy drinker (≥ 3 drinks per day for females, ≥ 4 drinks per day for males, or binge drinking ≥ 5 days per month)."
+`Mild` "≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, 
+or binge drinking [≥ 4 drinks/occasion for females, ≥ 5 drinks/occasion for males] on 1 day per month" 
 
 
+`Moderate` "≤ 2 drinks per day for females, ≤ 3 drinks per day for males, 
+or binge drinking on 2 ~ 5 days per month);" 
 
-`former`
-*probably*##################
+`Heavy` ≥ 3 drinks per day for females, ≥ 4 drinks per day for males, 
+or binge drinking ≥ 5 days per month)."
 
-`ALQ111` = `Yes` - Ever had a drink of any kind of alcohol
-
-and 
-
-`ALQ121` = `0` - Past 12 mo how often have alcohol drink
-
-- `0` = `Never in the last year`
-
-
-*Mild*, *Moderate*, #######################
-
-probably use this to build the category. 
-Need to find other studies that use the same categories that do define there cut offs.
-or after including 1999 - 2015 years data, I'll compare with the study
-
-`ALQ121` - Past 12 mo how often have alcohol drink
-
-
-
-
-`heavy`
-"heavy use of alcohol is defined for males as drinking five or more drinks on the same occasion (that is, at the same time or within a couple of hours of each other) and for females as drinking four or more drinks on the same occasion on each of 5 or more days in the past 30 days. "
-
-"Heavy alcohol users also are defined as binge users of alcohol. Respondents are asked about the number of days they had five or more drinks (for males) or four or more drinks (for females) on the same occasion if they reported last using any alcohol in the past 30 days. "
-<https://www.cdc.gov/nchs/hus/sources-definitions/heavy-alcohol-use.htm>
-
-`ALQ170` - Past 30 days # times 4-5 drinks on an oc
-
-or
-
-`ALQ151` - Ever have 4/5 or more drinks every day?
-
-
-
-
-alcohol use (non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women) 
+CDC defines binge drinking as "Four or more drinks for women, or five or more drinks for men during an occasion."
+<https://www.cdc.gov/drink-less-be-your-best/facts-about-excessive-drinking/index.html>
 
 Lets Download the data:
 ```{r}
