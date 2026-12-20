@@ -322,23 +322,7 @@ alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 ```
 
 
-```{r}
-# need sex variable from demo
-full_join(
-  x  = demo, 
-  y  = alq, 
-  by = "SEQN"
-  ) |> 
-  select(
-    SEQN      = SEQN,
-    sex       = RIAGENDR,
-    binge     = ALQ170,    # Past 30 days # times 4-5 drinks on an oc
-    drink     = ALQ111,    # Ever had a drink of any kind of alcohol
-    avg_drink = ALQ130,    # Avg # alcohol drinks/day - past 12 mos
-    frq_drink = ALQ121,    # Past 12 mo how often have alcohol drink
-  )
-```
-
+Create categories for alcohol use
 ```{r}
 alq_sel <- alq |> 
   # need sex variable from demo data
@@ -386,7 +370,7 @@ alq_sel <- alq |>
       # ≤ 3 drinks per day for males, 
       (sex == "Male" & day_drink > 2 & day_drink <= 3) |
       # or binge drinking on 2 ~ 5 days per month
-      binge %in% c(2:5) ~ "moderate",
+      binge >= 2 & binge < 5 ~ "moderate",
       
       # Heavy:
       # ≥ 3 drinks per day for females, 
@@ -394,7 +378,10 @@ alq_sel <- alq |>
       # ≥ 4 drinks per day for males, 
       (sex == "Male" & day_drink >= 4) |
       # or binge drinking ≥ 5 days per month).
-      binge >= 5 ~  "heavy"
+      binge >= 5 ~  "heavy",
+      
+      # NA's for everything else
+      TRUE ~ "NA"
       ) |> 
       as.factor()
     ) |> 
