@@ -244,7 +244,7 @@ smoking_status <- smoke |>
     ~ "Former",
     
     # Current smoker
-    (smoked == "Yes") & 
+    smoked == "Yes" & 
       (
         still_smoke == "Some days" | 
         still_smoke == "Every day"
@@ -417,6 +417,20 @@ alq_cat$alcohol_cat |> is.na() |> sum()
 
 
 summary table of alcohol_cat
+
+
+
+questions:
+
+why is the youngest age 27?
+
+range NA for binge and day_drink
+
+
+
+looks good:
+
+never has 0 drinkers
 
 ```{r}
 alq_cat |> 
@@ -841,11 +855,13 @@ Downloading USDA data set from:
 
 Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
 ```{r}
+# The USDA .EXE contains both the .pdf codebook and the .sas7bdat data
+# After extraction the .EXE file is removed
 if (
-  !file.exists(
-    here::here(".data_sets/flav_dr1tot_1718.sas7bdat")
-    )) {
-  # location of sas data set
+  !file.exists(here::here(".data_sets/flav_dr1tot_1718.sas7bdat")) |
+  !file.exists(here::here(".data_sets/FlavonoidDB_documentation_1718.pdf"))
+    ) {
+  # location of USDA self-extracting archive
   urls = "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE"
   
   # Download data set from USDA food and nutrient database
@@ -860,15 +876,13 @@ if (
     args = c("x",
              "-y",
              ".data_sets/flav_dr1tot_1718_sas.EXE",
-             "flav_dr1tot_1718.sas7bdat",   # comment this out if you want the pdf codebook
              "-o./.data_sets")
-    )
-  
-  # remove .EXE file
-  system2(
-    command = "rm",
-    args = ".data_sets/flav_dr1tot_1718_sas.EXE"
-    )
+  )
+}
+
+# Always remove .EXE file even if 7z fails to extract
+if (file.exists(here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))) {
+  unlink(here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))
 }
 ```
 
@@ -876,28 +890,6 @@ Importing SAS file for R
 ```{r}
 flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
 ```        
-
-
-what if i just use bash insted?
-```{bash}
-#if [ -f .data_sets/flav_dr1tot_1718.sas7bdat ]; then
-#  echo "Already extracted...
-#  "
-#    ls -a .data_sets
-#else
-#  wget "https://www.ars.usda.gov/ARSUserFiles/
-#  80400530/apps/flav_dr1tot_1718_sas.EXE" 
-#  -P ".data_sets/flav_dr1tot_1718_sas.EXE";
-#  
-#  7z x -y .data_sets/flav_dr1tot_1718_sas.EXE flav_dr1tot_1718.sas7bdat -o./.data_sets;
-#  
-#  echo "Donwloading ..."
-#  
-#  ls -a .data_sets
-#fi
-#
-##rm .data_sets/flav_dr1tot_1718.sas7bdat
-```
 
 
 
