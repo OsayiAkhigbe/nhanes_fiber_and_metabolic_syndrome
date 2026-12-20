@@ -875,8 +875,8 @@ if (
     command = "7z", 
     args = c("x",
              "-y",
-             ".data_sets/flav_dr1tot_1718_sas.EXE",
-             "-o./.data_sets")
+             here::here(".data_sets/flav_dr1tot_1718_sas.EXE"),
+             paste0("-o.", here::here(".data_sets")))
   )
 }
 
