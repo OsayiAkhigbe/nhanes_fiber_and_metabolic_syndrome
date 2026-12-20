@@ -75,7 +75,7 @@ pacman::p_load(                                    # loads the following package
   janitor,
   haven,      # to import sas datasets
   gt,         # makes nice looking tables
-
+  gtsummary,
   # Should this be included##############
   rmarkdown
 )
@@ -291,6 +291,8 @@ Data moved to Mobile Examination Center (MEC)?
 
 replaced with `ALQ111` - Ever had a drink of any kind of alcohol
 
+The following questions are asked only if `drink`== "Yes"
+
 
 `former` ≥ 12 drinks in 1 year and did not drink last year, 
 or did not drink last year but drank ≥ 12 drinks in a lifetime" 
@@ -324,7 +326,7 @@ alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 
 Create categories for alcohol use
 ```{r}
-alq_sel <- alq |> 
+alq_cat <- alq |> 
   # need sex variable from demo data
   full_join(
     x  = demo, 
@@ -378,52 +380,52 @@ alq_sel <- alq |>
       # ≥ 4 drinks per day for males, 
       (sex == "Male" & day_drink >= 4) |
       # or binge drinking ≥ 5 days per month).
-      binge >= 5 ~  "heavy",
-      
-      # NA's for everything else
-      TRUE ~ "NA"
+      binge >= 5 ~  "heavy"
       ) |> 
       as.factor()
     ) |> 
   # alcohol data only includes children
   filter(age >= 18)
+```
 
-janitor::tabyl(alq_sel, alcohol_cat)
-
+```{r}
+janitor::tabyl(alq_cat, alcohol_cat)
 ```
 
 
 
-
+remove this ###############3
 ```{r}
- alq_sel|> 
+ alq_cat|> 
   vis_dat()
 ```
 
 
 
-
+remove this ###################333
 What do the factor variables look like?
 ```{r}
-alq_sel |> 
-  select(
-    SEQN = SEQN,
-    ever_drink = ALQ111,
-    drink_frequency = ALQ121
-  ) |> 
+alq_cat |> 
   inspectdf::inspect_cat() |> 
   inspectdf::show_plot()
 ```
-closer look
+
 ```{r}
-alq |> 
-  select(
-    drink_frequency = ALQ121
-  ) |> 
-  janitor::tabyl(drink_frequency) |> 
-  arrange(-n)
+alq_cat$alcohol_cat |> is.na() |> sum()
 ```
 
+
+
+summary table of alcohol_cat
+
+```{r}
+alq_cat |> 
+  select(-SEQN) |> 
+  gtsummary::tbl_summary(
+    by = alcohol_cat,
+    missing = "ifany"
+  )
+```
 
 
 
