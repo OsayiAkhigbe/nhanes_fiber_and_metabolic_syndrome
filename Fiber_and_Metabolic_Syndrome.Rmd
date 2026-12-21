@@ -318,21 +318,18 @@ CDC defines binge drinking as "Four or more drinks for women, or five or more dr
 
 So the binge varaible is `ALQ170` - Past 30 days # times 4-5 drinks on an oc
 
-Lets Download the data:
+Lets Download the data from CDC NHANES
 ```{r}
 alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 ```
 
 
 Create categories for alcohol use
-```{r}
-alq_cat <- alq |> 
-  # need sex variable from demo data
-  full_join(
-    x  = demo, 
-    y  = alq, 
-    by = "SEQN"
-    ) |> 
+```{r} 
+# need sex and age variables from demo data
+
+alq_cat <- demo |> 
+  full_join(alq, "SEQN") |> 
   select(
     SEQN       = SEQN,
     age        = RIDAGEYR,  # Need to exclude children
@@ -340,7 +337,7 @@ alq_cat <- alq |>
     drink      = ALQ111,    # Ever had a drink of any kind of alcohol
     binge      = ALQ170,    # Past 30 days # times 4-5 drinks on an oc
     day_drink  = ALQ130,    # Avg # alcohol drinks/day - past 12 mos
-    year_drink = ALQ121,    # Past 12 mo how often have alcohol drink
+    year_drink = ALQ121     # Past 12 mo how often have alcohol drink
     ) |> 
   mutate(
     alcohol_cat = case_when(
@@ -410,31 +407,38 @@ alq_cat |>
   inspectdf::show_plot()
 ```
 
-```{r}
-alq_cat$alcohol_cat |> is.na() |> sum()
-```
-
 
 
 summary table of alcohol_cat
 
-
+Female were about 
 
 questions:
 
-why is the youngest age 27?
 
-range NA for binge and day_drink
+1. why is the youngest age 27?
+
+Median (Q1, Q3)
+
+so 
+
+for heavy 
+39 is the Median
+27 is lower quartile
+54 is upper quartile
 
 
 
-looks good:
+2. range NA for binge and day_drink
+these are not ranges. there Q1 and Q3.
+regardless these rows are not very useful
 
-never has 0 drinkers
+Females appear to be more likely to never drink or drink moderately.
+
 
 ```{r}
 alq_cat |> 
-  select(-SEQN) |> 
+  select(!c(SEQN, binge,day_drink)) |> 
   gtsummary::tbl_summary(
     by = alcohol_cat,
     missing = "ifany"
@@ -442,8 +446,39 @@ alq_cat |>
 ```
 
 
+checking age. Should have a range from 18 to 80
 
 
+
+```{r}
+alq_cat |> 
+  group_by(alcohol_cat) |> 
+  summarise(
+    min = min(age),
+    max = max(age)
+    ) |> 
+  ungroup()
+```
+It appears that former drinkers are more likely to be older. This might not mean much since former drinkers must first at an earlier point have been a drinker. 
+
+visualize relation between age and alcohol_cat
+
+```{r}
+alq_cat |> 
+  ggplot(aes(
+    alcohol_cat, 
+    age, 
+    fill = alcohol_cat
+    )) + 
+  geom_violin(aes(colour = alcohol_cat)) + 
+  geom_boxplot(width = .2) + 
+  stat_summary(
+    fun = "mean",
+    geom = "point",
+    shape = 23,
+    size = 3,
+    fill = "white")
+```
 
 	
 - `physical activity` "[assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)].physical activity [assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)]."
@@ -826,6 +861,7 @@ hist(mets_df$age)
 Flavonoids are polyphenolic compounds that have been shown to decrease the risk of many health deases including cardiovascular disease. They're found in a large variety of plant foods. 
 
 ##################Unclear why only flavanones and flavones were used.
+##############33##If this is acctually a study limitation (move to README.md)
 
 There found in a wide variety of plant. Flavonoid content can vary depending on plant growing condition.
 
@@ -873,10 +909,11 @@ if (
   # Extract sas.EXE file using 7z in Unix shell
   system2(
     command = "7z", 
-    args = c("x",
-             "-y",
-             here::here(".data_sets/flav_dr1tot_1718_sas.EXE"),
-             paste0("-o.", here::here(".data_sets")))
+    args = c(
+      "x", "-y",
+      here::here(".data_sets/flav_dr1tot_1718_sas.EXE"),
+      paste0("-o", here::here(".data_sets"))
+      )
   )
 }
 
