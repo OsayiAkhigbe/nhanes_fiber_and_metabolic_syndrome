@@ -541,6 +541,38 @@ from: GPAQ analysis guide
 
 - `physical activity` 
 
+Suggested metabolic equivalent (MET)
+
+
+"Total physical activity (MET/week)
+
+
+0.2175
+<600
+0.95 (0.82, 1.10)
+0.5025
+
+>=600
+0.80 (0.69, 0.93)
+0.0046
+
+Missing
+0.83 (0.75, 0.93)
+0.0014"
+
+*why this grouping?*
+
+"Suggested metabolic equivalent (MET) scores for the activities listed in this file are included in Appendix 1."
+
+"
+Appendix 1. Suggested MET Scores
+Variable 	Label 	Score
+PAD615 	Vigorous work-related activity 	8.0
+PAD630 	Moderate work-related activity 	4.0
+PAD645 	Walking or bicycling for transportation 	4.0
+PAD660 	Vigorous leisure-time physical activity 	8.0
+PAD675 	Moderate leisure-time physical activity 	4.0
+"
 
 
 
