@@ -480,8 +480,68 @@ alq_cat |>
     fill = "white")
 ```
 
+
+"vigorous-intensity activities' are activities that require hard physical effort and cause large increases in breathing or heart rate, 
+'moderate-intensity activities' are activities that require moderate physical effort and cause small increases in breathing or heart rate."
+
+<https://www.who.int/publications/m/item/global-physical-activity-questionnaire>
 	
-- `physical activity` "[assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)].physical activity [assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)]."
+ 
+"Introduction 
+
+The Global Physical Activity Questionnaire was developed by WHO for
+physical activity surveillance in countries. It collects information on physical
+activity participation in three settings (or domains) as well as sedentary
+behaviour, comprising 16 questions (P1-P16). The domains are:
+• Activity at work
+• Travel to and from places
+• Recreational activities"
+
+
+"Using GPAQ
+
+Prior to using GPAQ, you should review the question by question section.
+This section, which follows the actual questions, will guide the interviewer in
+asking the questions and recording responses.
+When using GPAQ, all the questions must be asked. Skips of questions do
+ONLY apply to the corresponding day and time variables if P1, P4, P7, P10,
+or P13 have been answered negatively. Skipping any other questions or
+removing any of the domains will restrict the results that you will be able to
+calculate."
+
+
+"Administration
+
+of the GPAQ
+The GPAQ has been developed for face-to-face interviews conducted by
+trained interviewers. It had been tested in large scale population-based
+surveys with the general adult population."
+
+
+"GPAQ version 1 and 2
+
+This document provides information on version 2 of GPAQ. It is advised
+that you use version 2 of GPAQ.
+If you have already used GPAQ version 1 and need advise on analysing this
+information, please contact the STEPS team at"
+
+
+"Calculating and cleaning physical activity data
+
+This document includes information on how to clean and analyse GPAQ data
+in general as well as specifically with the statistical package EpiInfo.
+The coding column of GPAQ is used as a reference for all the calculations.
+If you insert this questionnaire into another questionnaire, you should not 
+change the coding column"
+
+
+from: GPAQ analysis guide
+<https://www.who.int/teams/noncommunicable-diseases/surveillance/systems-tools/physical-activity-surveillance>
+
+
+- `physical activity` 
+
+
 
 
 
@@ -494,28 +554,28 @@ Blood Pressure from `BPX_J` in Examination Data
 
 - `diastolic_BP`((1st rdg) mm Hg) object name is `BPXDI1`
 ```{r}
-bpx  <- nhanes_data_grab("bpx", "BPX_J")
+bpx <- nhanes_data_grab("bpx", "BPX_J")
 ```
 
 Waist Circumference from `BMX_J` in Examination Data
 
 `Waist_circumference`(cm) object name is `BMXWAIST`
 ```{r}
-bmx  <- nhanes_data_grab("bmx", "BMX_J")
+bmx <- nhanes_data_grab("bmx", "BMX_J")
 ```
 
 Plasma Fasting glucose from `GLU_J` in Laboratory Data for 
 
 `glucose`(mg/dL) object name is `LBXGLU`
 ```{r}
-glu  <- nhanes_data_grab("glu", "GLU_J")
+glu <- nhanes_data_grab("glu", "GLU_J")
 ```
 
 HDL Cholesterol from `HDL_J` in Laboratory Data 
 
 `hdl_cholesterol`(mg/dL) object name is `LBDHDD`
 ```{r}
-hdl  <- nhanes_data_grab("hdl", "HDL_J")
+hdl <- nhanes_data_grab("hdl", "HDL_J")
 ```
 
 Triglycerides from `HDL_J` in Laboratory Data 
