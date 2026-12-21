@@ -547,6 +547,15 @@ Suggested metabolic equivalent (MET)
 "Total physical activity (MET/week)
 
 
+
+
+data:
+from: Questionnaire Data Physical Activity (`PAQ_J`)
+
+```{r}
+paq <- nhanes_data_grab("paq", paste0("PAQ_", LETTERS[10]))
+```
+
 0.2175
 <600
 0.95 (0.82, 1.10)
@@ -562,7 +571,14 @@ Missing
 
 *why this grouping?*
 
+continuous indicator MET-minutes per week
 "Suggested metabolic equivalent (MET) scores for the activities listed in this file are included in Appendix 1."
+
+
+
+select for the following variables
+
+data values are all in minutes/day
 
 "
 Appendix 1. Suggested MET Scores
@@ -573,9 +589,18 @@ PAD645 	Walking or bicycling for transportation 	4.0
 PAD660 	Vigorous leisure-time physical activity 	8.0
 PAD675 	Moderate leisure-time physical activity 	4.0
 "
-
-
-
+selected relevant variable
+```{r}
+paq_sel <- paq |> 
+  select(
+    SEQN       = SEQN,
+    vigor_work = PAD615,
+    mod_work   = PAD630,
+    walk_bike  = PAD645,
+    vigor_leis = PAD660,
+    mod_leis   = PAD675
+  )
+```
 
 
 **Clinical covariates included:**
