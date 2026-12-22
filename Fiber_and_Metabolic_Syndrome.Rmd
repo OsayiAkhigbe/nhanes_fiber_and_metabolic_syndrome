@@ -572,9 +572,6 @@ Missing
 *why this grouping?*
 
 continuous indicator MET-minutes per week
-"Suggested metabolic equivalent (MET) scores for the activities listed in this file are included in Appendix 1."
-
-
 
 select for the following variables
 
@@ -593,6 +590,9 @@ paq_sel <- paq |>
     mod_leis   = PAD675
   )
 ```
+Missing data is assumed to be 0.
+
+"Suggested metabolic equivalent (MET) scores for the activities listed in this file are included in Appendix 1."
 
 "
 Appendix 1. Suggested MET Scores
@@ -609,8 +609,11 @@ for example
 SEQN: 93715 would get 600(Vigorous) + 240(Moderate) + 20(Walking or bicycling) + 60(Vigorous) =
 600(8) + 240(4) + 20(4) + 60(8) = `r 600*8 + 240*4 + 20*4 + 60*8`
 
+also those values add up to `r (600 + 240 + 20 + 60)/60`
+
+MET Score for an unspecified day of the week
 ```{r}
-paq_sel <- paq_sel |> 
+physical_met <- paq_sel |> 
   # replace NA values with 0
   replace(is.na(paq_sel), 0) |> 
   mutate(MET = 
@@ -621,6 +624,34 @@ paq_sel <- paq_sel |>
       mod_leis   * 4
   )
 ```
+
+Needs more variables like how many days do you work per week
+
+```{r}
+paq_sel <- paq |> 
+  select(
+    # Changed original variables to *_min for clarity
+    SEQN            = SEQN,
+    vigor_work_min  = PAD615,
+    vigor_work_days = PAQ610,
+    mod_work_min    = PAD630,
+    mod_work_days   = PAQ625,
+    walk_bike_min   = PAD645,
+    walk_bike_days  = PAQ640,
+    vigor_leis_min  = PAD660,
+    vigor_leis_days = PAQ655,
+    mod_leis_min    = PAD675,
+    mod_leis_days   = PAQ670
+  )
+```
+
+
+MET Score per week...
+
+
+
+
+
 
 
 **Clinical covariates included:**
