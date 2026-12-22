@@ -532,39 +532,96 @@ also those values add up to `r (600 + 240 + 20 + 60)/60 |> round()` hour per day
 
 MET Score for an unspecified day of the week
 ```{r}
-physical_met <- paq_sel |> 
+physical_met_min <- paq_sel |> 
   # replace NA values with 0
   replace(is.na(paq_sel), 0) |> 
-  mutate(MET = 
-      vigor_work * 8 + 
-      mod_work   * 4 +
-      walk_bike  * 4 +
-      vigor_leis * 8 +
-      mod_leis   * 4
+  mutate(
+    MET = 
+    vigor_work * 8 + 
+    mod_work   * 4 +
+    walk_bike  * 4 +
+    vigor_leis * 8 +
+    mod_leis   * 4
   )
 ```
 
 Needs more variables like how many days do you work per week
 
 ```{r}
-paq_sel <- paq |> 
+paq_sel_week <- paq |> 
   select(
     # Changed original variables to *_min for clarity
-    SEQN            = SEQN,
-    vigor_work_min  = PAD615,
-    vigor_work_days = PAQ610,
-    mod_work_min    = PAD630,
-    mod_work_days   = PAQ625,
-    walk_bike_min   = PAD645,
-    walk_bike_days  = PAQ640,
-    vigor_leis_min  = PAD660,
-    vigor_leis_days = PAQ655,
-    mod_leis_min    = PAD675,
-    mod_leis_days   = PAQ670
+    SEQN      = SEQN,
+    v_w_min   = PAD615,
+    v_w_days  = PAQ610,
+    m_w_min   = PAD630,
+    m_w_days  = PAQ625,
+    w_b_min   = PAD645,
+    w_b_days  = PAQ640,
+    v_l_min   = PAD660,
+    v_l_days  = PAQ655,
+    m_l_min   = PAD675,
+    m_l_days  = PAQ670
   )
 ```
 
 
+```{r}
+physical_met_week <- paq_sel_week |> 
+  replace(is.na(paq_sel_week), 0) |> 
+  mutate(
+    physical_met_week = 
+        v_w_min * v_w_days * 8 +
+        m_w_min * m_w_days * 4 +
+        w_b_min * w_b_days * 4 +
+        v_l_min * v_l_days * 8 +
+        m_l_min * m_l_days * 4
+    )
+```
+
+```{r}
+
+```
+
+
+```{r}
+paq_sel_week |> summarise(across(ends_with("_min"), ~ sum(.x, na.rm = TRUE)))
+```
+```{r}
+paq_sel_week |> 
+  replace(is.na(paq_sel_week), 0) |> 
+  mutate(
+    test = case_when(
+      # When activity makes up more then 16 hours in a day
+      (v_w_min +
+      m_w_min +
+      w_b_min +
+      v_l_min +
+      m_l_min)/60 >
+        16 ~ 9999999, # case needs removal from analyses.
+      # other.........................
+      
+      
+      
+      
+      
+      # else it's evaluated
+      (v_w_min +
+      m_w_min +
+      w_b_min +
+      v_l_min +
+      m_l_min)/60 <=
+        16 ~
+        v_w_min * v_w_days * 8 +
+        m_w_min * m_w_days * 4 +
+        w_b_min * w_b_days * 4 +
+        v_l_min * v_l_days * 8 +
+        m_l_min * m_l_days * 4
+    )
+      
+    ) |> 
+  view()
+```
 
 
 cleaning data
@@ -1033,7 +1090,7 @@ if (
       paste0("-o", here::here(".data_sets"))
       )
   )
-}
+} ###################################### breaks here somthings
 
 # Always remove .EXE file even if 7z fails to extract
 if (file.exists(here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))) {
