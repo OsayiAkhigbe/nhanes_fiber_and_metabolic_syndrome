@@ -480,103 +480,20 @@ alq_cat |>
     fill = "white")
 ```
 
-
-"vigorous-intensity activities' are activities that require hard physical effort and cause large increases in breathing or heart rate, 
-'moderate-intensity activities' are activities that require moderate physical effort and cause small increases in breathing or heart rate."
-
-<https://www.who.int/publications/m/item/global-physical-activity-questionnaire>
-	
- 
-"Introduction 
-
-The Global Physical Activity Questionnaire was developed by WHO for
-physical activity surveillance in countries. It collects information on physical
-activity participation in three settings (or domains) as well as sedentary
-behaviour, comprising 16 questions (P1-P16). The domains are:
-• Activity at work
-• Travel to and from places
-• Recreational activities"
-
-
-"Using GPAQ
-
-Prior to using GPAQ, you should review the question by question section.
-This section, which follows the actual questions, will guide the interviewer in
-asking the questions and recording responses.
-When using GPAQ, all the questions must be asked. Skips of questions do
-ONLY apply to the corresponding day and time variables if P1, P4, P7, P10,
-or P13 have been answered negatively. Skipping any other questions or
-removing any of the domains will restrict the results that you will be able to
-calculate."
-
-
-"Administration
-
-of the GPAQ
-The GPAQ has been developed for face-to-face interviews conducted by
-trained interviewers. It had been tested in large scale population-based
-surveys with the general adult population."
-
-
-"GPAQ version 1 and 2
-
-This document provides information on version 2 of GPAQ. It is advised
-that you use version 2 of GPAQ.
-If you have already used GPAQ version 1 and need advise on analysing this
-information, please contact the STEPS team at"
-
-
-"Calculating and cleaning physical activity data
-
-This document includes information on how to clean and analyse GPAQ data
-in general as well as specifically with the statistical package EpiInfo.
-The coding column of GPAQ is used as a reference for all the calculations.
-If you insert this questionnaire into another questionnaire, you should not 
-change the coding column"
-
-
-from: GPAQ analysis guide
+Physical activity as defined by the World Health Organization (WHO) Global Physical Activity
+Questionnaire (GPAQ) (GPAQ analysis guide) (face-to-face interview of 16 questions) is the total vigorous and moderate activity performed throughout a given day. This includes activity's for work, leisure and active transportation such as walking and biking. Moderate and Vigorous activity is denoted by either high or moderate effort, high heart rate, and breathing intensity.
 <https://www.who.int/teams/noncommunicable-diseases/surveillance/systems-tools/physical-activity-surveillance>
 
 
-- `physical activity` 
-
-Suggested metabolic equivalent (MET)
-
-
-"Total physical activity (MET/week)
-
-
-
-
-data:
-from: Questionnaire Data Physical Activity (`PAQ_J`)
-
+data is from NHANES: Questionnaire Data Physical Activity (`PAQ_J`)
 ```{r}
 paq <- nhanes_data_grab("paq", paste0("PAQ_", LETTERS[10]))
 ```
 
-0.2175
-<600
-0.95 (0.82, 1.10)
-0.5025
 
->=600
-0.80 (0.69, 0.93)
-0.0046
-
-Missing
-0.83 (0.75, 0.93)
-0.0014"
-
-*why this grouping?*
-
-continuous indicator MET-minutes per week
-
-select for the following variables
+Suggested metabolic equivalent (MET)
 
 data values are all in minutes/day
-
 
 selected relevant variable
 ```{r}
@@ -590,6 +507,8 @@ paq_sel <- paq |>
     mod_leis   = PAD675
   )
 ```
+
+
 Missing data is assumed to be 0.
 
 "Suggested metabolic equivalent (MET) scores for the activities listed in this file are included in Appendix 1."
@@ -609,7 +528,7 @@ for example
 SEQN: 93715 would get 600(Vigorous) + 240(Moderate) + 20(Walking or bicycling) + 60(Vigorous) =
 600(8) + 240(4) + 20(4) + 60(8) = `r 600*8 + 240*4 + 20*4 + 60*8`
 
-also those values add up to `r (600 + 240 + 20 + 60)/60`
+also those values add up to `r (600 + 240 + 20 + 60)/60 |> round()` hour per day.
 
 MET Score for an unspecified day of the week
 ```{r}
@@ -646,7 +565,38 @@ paq_sel <- paq |>
 ```
 
 
-MET Score per week...
+
+
+cleaning data
+*maybe clean data with statistical package EpiInfo*
+
+
+
+
+
+
+
+
+Continuous indicator MET-minutes per week
+
+0.2175
+<600
+0.95 (0.82, 1.10)
+0.5025
+
+>=600
+0.80 (0.69, 0.93)
+0.0046
+
+Missing
+0.83 (0.75, 0.93)
+0.0014"
+
+*why this grouping?*
+
+
+
+
 
 
 
