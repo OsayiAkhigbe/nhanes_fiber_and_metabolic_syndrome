@@ -601,12 +601,15 @@ paq_sel_week |>
       vl_days > 7 |
       ml_days > 7 ~ NA,
       
-      # 0 days but more then 0 value ###################################### need to test this
+      # 0 days but more then 0 value 
+      # case tested by setting any *_min = 1
       vw_days == 0 & vw_min > 0 |
       mw_days == 0 & mw_min > 0 |
       wb_days == 0 & wb_min > 0 |
       vl_days == 0 & vl_min > 0 |
       ml_days == 0 & ml_min > 0 ~ NA,
+      
+      
       
       # else it's evaluated
       TRUE ~
@@ -616,6 +619,7 @@ paq_sel_week |>
         vl_min * vl_days * 8 +
         ml_min * ml_days * 4
       )
+    
     ) |> 
   # remove case if test == NA
   
@@ -624,25 +628,32 @@ paq_sel_week |>
   view()
 ```
 
-testing
+testing cleaning data
+Make it easy to see why case is removed while testing
 ```{r}
 paq_sel_week |> 
   mutate(
-    .keep = "none",
-    SEQN = SEQN,
-    test = case_when(
+    `>16_hours` = case_when(
       rowSums(
+        # When activity makes up more then 16 hours in a day
         paq_sel_week |> 
         replace(is.na(paq_sel_week), 0) |> 
-        select(ends_with("_min")) / 60) > 16 ~ NA,
+        select(ends_with("_min")) / 60) > 16 ~ "Yes",
       
-      TRUE ~ 1),
-      
-    test2 = rowSums(
+      TRUE ~ "No"
+    ),
+    
+    # compare to the total hours
+    hours = rowSums(
         paq_sel_week |> 
         replace(is.na(paq_sel_week), 0) |> 
-        select(ends_with("_min")) / 60)
-      
+        select(ends_with("_min")) / 60),
+    
+    # remove case if if any of above meet remove conditions
+    # need to use apply
+    vw_min_clean = case_when(`>16_hours` == "Yes" ~ -999, 
+                             `>16_hours` == "No"  ~ vw_min,
+                             TRUE ~ -99) 
   )
 ```
 
