@@ -551,80 +551,117 @@ Needs more variables like how many days do you work per week
 paq_sel_week <- paq |> 
   select(
     # Changed original variables to *_min for clarity
-    SEQN      = SEQN,
-    v_w_min   = PAD615,
-    v_w_days  = PAQ610,
-    m_w_min   = PAD630,
-    m_w_days  = PAQ625,
-    w_b_min   = PAD645,
-    w_b_days  = PAQ640,
-    v_l_min   = PAD660,
-    v_l_days  = PAQ655,
-    m_l_min   = PAD675,
-    m_l_days  = PAQ670
+    SEQN     = SEQN,
+    vw_min   = PAD615,
+    vw_days  = PAQ610,
+    mw_min   = PAD630,
+    mw_days  = PAQ625,
+    wb_min   = PAD645,
+    wb_days  = PAQ640,
+    vl_min   = PAD660,
+    vl_days  = PAQ655,
+    ml_min   = PAD675,
+    ml_days  = PAQ670
   )
 ```
 
-
+total physical met scores per week
 ```{r}
 physical_met_week <- paq_sel_week |> 
   replace(is.na(paq_sel_week), 0) |> 
   mutate(
     physical_met_week = 
-        v_w_min * v_w_days * 8 +
-        m_w_min * m_w_days * 4 +
-        w_b_min * w_b_days * 4 +
-        v_l_min * v_l_days * 8 +
-        m_l_min * m_l_days * 4
+        vw_min * vw_days * 8 +
+        mw_min * mw_days * 4 +
+        wb_min * wb_days * 4 +
+        vl_min * vl_days * 8 +
+        ml_min * ml_days * 4
     )
 ```
 
-```{r}
-
-```
-
-
-```{r}
-paq_sel_week |> summarise(across(ends_with("_min"), ~ sum(.x, na.rm = TRUE)))
-```
+cleaning data
 ```{r}
 paq_sel_week |> 
   replace(is.na(paq_sel_week), 0) |> 
   mutate(
     test = case_when(
       # When activity makes up more then 16 hours in a day
-      (v_w_min +
-      m_w_min +
-      w_b_min +
-      v_l_min +
-      m_l_min)/60 >
-        16 ~ 9999999, # case needs removal from analyses.
-      # other.........................
+      (
+      vw_min +
+      mw_min +
+      wb_min +
+      vl_min +
+      ml_min
+      ) / 60 > 16 ~ NA, # case needs removal from analyses.
       
+      # When activity is more then 7 days a week
+      vw_days > 7 |
+      mw_days > 7 |
+      wb_days > 7 |
+      vl_days > 7 |
+      ml_days > 7 ~ NA,
       
-      
-      
+      # 0 days but more then 0 value ###################################### need to test this
+      vw_days == 0 & vw_min > 0 |
+      mw_days == 0 & mw_min > 0 |
+      wb_days == 0 & wb_min > 0 |
+      vl_days == 0 & vl_min > 0 |
+      ml_days == 0 & ml_min > 0 ~ NA,
       
       # else it's evaluated
-      (v_w_min +
-      m_w_min +
-      w_b_min +
-      v_l_min +
-      m_l_min)/60 <=
-        16 ~
-        v_w_min * v_w_days * 8 +
-        m_w_min * m_w_days * 4 +
-        w_b_min * w_b_days * 4 +
-        v_l_min * v_l_days * 8 +
-        m_l_min * m_l_days * 4
-    )
-      
+      TRUE ~
+        vw_min * vw_days * 8 +
+        mw_min * mw_days * 4 +
+        wb_min * wb_days * 4 +
+        vl_min * vl_days * 8 +
+        ml_min * ml_days * 4
+      )
     ) |> 
+  # remove case if test == NA
+  
+  
+  
   view()
 ```
 
+testing
+```{r}
+paq_sel_week |> 
+  mutate(
+    .keep = "none",
+    SEQN = SEQN,
+    test = case_when(
+      rowSums(
+        paq_sel_week |> 
+        replace(is.na(paq_sel_week), 0) |> 
+        select(ends_with("_min")) / 60) > 16 ~ NA,
+      
+      TRUE ~ 1),
+      
+    test2 = rowSums(
+        paq_sel_week |> 
+        replace(is.na(paq_sel_week), 0) |> 
+        select(ends_with("_min")) / 60)
+      
+  )
+```
 
-cleaning data
+```{r}
+paq_sel_week |> 
+  mutate(
+    .keep = "none",
+    SEQN = SEQN,
+    test = case_when(
+        select(ends_with("_days"))) > 7 ~ NA,
+      
+    test2 = rowSums(
+        paq_sel_week |> 
+        replace(is.na(paq_sel_week), 0) |> 
+        select(ends_with("_days")) / 60)
+  )
+  
+```
+
 *maybe clean data with statistical package EpiInfo*
 
 
