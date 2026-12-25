@@ -565,7 +565,7 @@ paq_sel_week <- paq |>
   )
 ```
 
-total physical met scores per week
+total physical met scores per week of all data
 ```{r}
 physical_met_week <- paq_sel_week |> 
   replace(is.na(paq_sel_week), 0) |> 
@@ -632,9 +632,10 @@ cleaning data
 
 Not sure why if there are more then 7 days in a day column the value is 99
 
+a total of 1
 Make it easy to see why case is removed while testing
 ```{r}
-paq_sel_week |> 
+paq_clean_unclean <- paq_sel_week |> 
   replace(is.na(paq_sel_week), 0) |>  # replace NA's with 0
   mutate(
     
@@ -686,14 +687,31 @@ paq_sel_week |>
       
       TRUE ~ -99
       ) 
-    
-  ) |> 
-  filter(remove_if_not_0 != 0)
-  #filter(remove_if_not_0 == 0)
+  )
 
-
+paq_clean <- paq_clean_unclean |>
+  filter(remove_if_not_0 == 0)
 ```
+A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
+
+
+
+
+Total physical met scores per week of cleaned data
+```{r}
+physical_met_week <- paq_clean |> 
+  replace(is.na(paq_clean), 0) |> 
+  mutate(
+    physical_met_week = 
+        vw_min * vw_days * 8 +
+        mw_min * mw_days * 4 +
+        wb_min * wb_days * 4 +
+        vl_min * vl_days * 8 +
+        ml_min * ml_days * 4
+    ) |> 
+  select(!c(hours,`>16_hours`, `>7_days`, `0_days_but_>0_value`, `remove_if_not_0`))
+```
 
 
 loop for simplified code
