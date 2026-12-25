@@ -703,7 +703,7 @@ Total physical met scores per week of cleaned data
 physical_met_week <- paq_clean |> 
   replace(is.na(paq_clean), 0) |> 
   mutate(
-    physical_met_week = 
+    met_week = 
         vw_min * vw_days * 8 +
         mw_min * mw_days * 4 +
         wb_min * wb_days * 4 +
@@ -713,11 +713,21 @@ physical_met_week <- paq_clean |>
   select(!c(hours,`>16_hours`, `>7_days`, `0_days_but_>0_value`, `remove_if_not_0`))
 ```
 
-
-loop for simplified code
+do some visualizations of physical met scores
 ```{r}
-  
+physical_met_week$met_week |> hist()
 ```
+
+then categorize
+```{r}
+
+```
+
+visualize the categoizes or just us a table
+```{r}
+
+```
+
 
 *maybe clean data with statistical package EpiInfo*
 
