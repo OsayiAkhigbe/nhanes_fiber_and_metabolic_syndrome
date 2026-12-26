@@ -735,7 +735,7 @@ Missing
 
 then categorize
 ```{r}
-physical_met_week |> 
+physical_met_group <-  physical_met_week |> 
   mutate(
     .keep = "none",
     SEQN = SEQN,
@@ -745,6 +745,11 @@ physical_met_week |>
                            TRUE ~ NA)
   )
 ```
+how many NA are there in 
+```{r}
+janitor::tabyl(physical_met_group, `MET/week`)
+```
+
 
 visualize the categoizes or just us a table
 ```{r}
