@@ -5,6 +5,8 @@ Covariates:
     Health behavior covariates:
 	- smoking status (never, former, or current smoker)
 	- alcohol use (non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women)
+
+done on: 26-12-26
         -physical activity [assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)].physical activity [assessed using the Global Physical Activity Questionnaire (GPAQ) and categorized based on meeting (≥600 MET-minutes/week) or not meeting (<600 MET-minutes/week) the physical activity guidelines for adults (17)].
 
 
@@ -28,7 +30,12 @@ better Reclassification flow (tell a better story)
 	- what is being reclasifed
 	- show with the inspect functions
 	- exmaple (dietary_fiber is right skewed so we make Tertiles for it)
-	- 
+	
+----------------------------------------------------------------
+
+doing now...
+make sure all data is cleaned
+
 
 
 
