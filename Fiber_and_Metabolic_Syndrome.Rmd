@@ -660,7 +660,7 @@ paq_clean_unclean <- paq_sel_week |>
     vl_days > 7 |
     ml_days > 7 ~ 7,
     TRUE ~ 0
-    ), 
+    ),
     
     # 0 days but more then 0 value 
     # case tested by setting any *_min = 1 (Yes == 1)
@@ -695,9 +695,6 @@ paq_clean <- paq_clean_unclean |>
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
 
-
-
-
 Total physical met scores per week of cleaned data
 ```{r}
 physical_met_week <- paq_clean |> 
@@ -713,14 +710,40 @@ physical_met_week <- paq_clean |>
   select(!c(hours,`>16_hours`, `>7_days`, `0_days_but_>0_value`, `remove_if_not_0`))
 ```
 
+Continuous indicator MET-minutes per week
+
 do some visualizations of physical met scores
 ```{r}
 physical_met_week$met_week |> hist()
 ```
 
+
+0.2175
+<600
+0.95 (0.82, 1.10)
+0.5025
+
+>=600
+0.80 (0.69, 0.93)
+0.0046
+
+Missing
+0.83 (0.75, 0.93)
+0.0014"
+
+*why this grouping?*
+
 then categorize
 ```{r}
-
+physical_met_week |> 
+  mutate(
+    .keep = "none",
+    SEQN = SEQN,
+    met_week = met_week,
+    `MET/week` = case_when(met_week >= 600 ~ ">=600",
+                           met_week  < 600 ~ "<600",
+                           TRUE ~ NA)
+  )
 ```
 
 visualize the categoizes or just us a table
@@ -738,22 +761,7 @@ visualize the categoizes or just us a table
 
 
 
-Continuous indicator MET-minutes per week
 
-0.2175
-<600
-0.95 (0.82, 1.10)
-0.5025
-
->=600
-0.80 (0.69, 0.93)
-0.0046
-
-Missing
-0.83 (0.75, 0.93)
-0.0014"
-
-*why this grouping?*
 
 
 
