@@ -567,16 +567,16 @@ paq_sel_week <- paq |>
 
 total physical met scores per week of all data
 ```{r}
-physical_met_week <- paq_sel_week |> 
-  replace(is.na(paq_sel_week), 0) |> 
-  mutate(
-    physical_met_week = 
-        vw_min * vw_days * 8 +
-        mw_min * mw_days * 4 +
-        wb_min * wb_days * 4 +
-        vl_min * vl_days * 8 +
-        ml_min * ml_days * 4
-    )
+#physical_met_week <- paq_sel_week |> 
+#  replace(is.na(paq_sel_week), 0) |> 
+#  mutate(
+#    physical_met_week = 
+#        vw_min * vw_days * 8 +
+#        mw_min * mw_days * 4 +
+#        wb_min * wb_days * 4 +
+#        vl_min * vl_days * 8 +
+#        ml_min * ml_days * 4
+#    )
 ```
 
 cleaning data
@@ -636,7 +636,7 @@ a total of 1
 Make it easy to see why case is removed while testing
 ```{r}
 paq_clean_unclean <- paq_sel_week |> 
-  replace(is.na(paq_sel_week), 0) |>  # replace NA's with 0
+  replace(is.na(paq_sel_week), 0) |> 
   mutate(
     
     # Total hours
@@ -663,7 +663,6 @@ paq_clean_unclean <- paq_sel_week |>
     ),
     
     # 0 days but more then 0 value 
-    # case tested by setting any *_min = 1 (Yes == 1)
     `0_days_but_>0_value` = case_when( 
       vw_days == 0 & vw_min > 0 |
       mw_days == 0 & mw_min > 0 |
@@ -674,7 +673,7 @@ paq_clean_unclean <- paq_sel_week |>
     ),
     
     # remove case if any of above meet remove conditions
-    # label for removal
+    # label to be removed later
     remove_if_not_0 = case_when(
       `>16_hours` == 16 |
       `>7_days`   == 7  |
@@ -695,10 +694,13 @@ paq_clean <- paq_clean_unclean |>
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
 
+
 Total physical met scores per week of cleaned data
+
+If all sub-domain's are missing for a case. The case is excluded from analysis.
+So I will set to NA all met_week values that equal 0
 ```{r}
 physical_met_week <- paq_clean |> 
-  replace(is.na(paq_clean), 0) |> 
   mutate(
     met_week = 
         vw_min * vw_days * 8 +
@@ -707,8 +709,19 @@ physical_met_week <- paq_clean |>
         vl_min * vl_days * 8 +
         ml_min * ml_days * 4
     ) |> 
-  select(!c(hours,`>16_hours`, `>7_days`, `0_days_but_>0_value`, `remove_if_not_0`))
+  select(!c(hours, 
+            `>16_hours`, 
+            `>7_days`, 
+            `0_days_but_>0_value`, 
+            `remove_if_not_0`))
+
 ```
+change all 0 values to NA
+```{r}
+physical_met_week[physical_met_week == 0] <- NA
+```
+
+
 
 Continuous indicator MET-minutes per week
 
@@ -740,12 +753,13 @@ physical_met_group <-  physical_met_week |>
     .keep = "none",
     SEQN = SEQN,
     met_week = met_week,
-    `MET/week` = case_when(met_week >= 600 ~ ">=600",
-                           met_week  < 600 ~ "<600",
-                           TRUE ~ NA)
+    `MET/week` = case_when(
+      met_week >= 600 ~ ">=600",
+      met_week  < 600 ~ "<600")
   )
 ```
-how many NA are there in 
+
+
 ```{r}
 janitor::tabyl(physical_met_group, `MET/week`)
 ```
