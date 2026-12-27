@@ -83,6 +83,10 @@ pacman::p_load(                                    # loads the following package
   haven,      # to import sas datasets
   gt,         # makes nice looking tables
   gtsummary,
+  scales,
+  
+  
+  
   # Should this be included##############
   rmarkdown
 )
@@ -640,7 +644,7 @@ paq_clean_unclean <- paq_sel_week |>
   )
 
 paq_clean <- paq_clean_unclean |>
-  filter(remove_if_not_0 != 0) |> view()
+  filter(remove_if_not_0 == 0)
 ```
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
@@ -686,6 +690,7 @@ physical_met_week$met_week |>
     main = "Histogram of Physical MET Scores per Week"
     )
 ```
+
 "
 Throughout a week, including activity for work, during transport and leisure time,
 adults should do at least
@@ -696,6 +701,7 @@ adults should do at least
 
 - An equivalent combination of moderate- and vigorous-intensity physical activity achieving at least 600 MET-minutes.
 "
+
 from: GPAQ Analysis Guide
 
 Categorizing based on 
@@ -705,15 +711,15 @@ physical_met_group <-  physical_met_week |>
     .keep = "none",
     SEQN = SEQN,
     met_week = met_week,
-    `MET/week` = case_when(
+    MET_week_group = case_when(
       met_week >= 600 ~ ">=600",
       met_week  < 600 ~ "<600")
   )
 ```
 
-Most of the data is at or above 600 MET score per week.
+There are `r sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)` cases that meet the WHO's physical activity recommendation of 600 MET-minutes per week. This makes up `r (sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)/nrow(physical_met_group)) |> scales::percent()` of the data.
 ```{r}
-janitor::tabyl(physical_met_group, `MET/week`)
+janitor::tabyl(physical_met_group, MET_week_group)
 ```
 
 
