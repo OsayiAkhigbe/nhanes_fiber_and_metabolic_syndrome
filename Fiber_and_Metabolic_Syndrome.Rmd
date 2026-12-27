@@ -580,6 +580,7 @@ paq_sel_week <- paq |>
 cleaning data
 
 Not sure why if there are more then 7 days in a day column the value is 99
+and for minutes it's 9999
 
 Make it easy to see result of case_when before removing the case.
 ```{r}
@@ -597,13 +598,9 @@ paq_clean_unclean <- paq_sel_week |>
     
     # Activity within a sub-domain makes up more then 16 hours in a day (Yes == 16)
     `>16_hours_sub` = case_when(
-      vw_min/60 > 16 |
-      mw_min/60 > 16 |
-      wb_min/60 > 16 |
-      vl_min/60 > 16 |
-      ml_min/60 > 16 ~ 16,
+      if_any(ends_with("_min"), ~ .x / 60 > 16) ~16,
       TRUE ~ 0
-      ),
+    ),
     
     # Activity in a day last longer then 24 hours
     `>24_hours_total` = case_when(
@@ -613,12 +610,8 @@ paq_clean_unclean <- paq_sel_week |>
     
     # When activity is more then 7 days a week (Yes == 7)
     `>7_days` = case_when(
-    vw_days > 7 |
-    mw_days > 7 |
-    wb_days > 7 |
-    vl_days > 7 |
-    ml_days > 7 ~ 7,
-    TRUE ~ 0
+      if_any(ends_with("_days"), ~ .x > 7 ) ~ 7,
+      TRUE ~ 0
     ),
     
     # 0 days but more then 0 value 
@@ -654,7 +647,13 @@ paq_clean_unclean <- paq_sel_week |>
   )
 
 paq_clean <- paq_clean_unclean |>
-  filter(remove_if_not_0 == 0) |> view()
+  filter(remove_if_not_0 == 0)
+
+```
+
+cases to be removed
+```{r}
+paq_clean_unclean |> filter(remove_if_not_0 != 0)
 ```
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
@@ -727,7 +726,7 @@ physical_met_group <-  physical_met_week |>
   )
 ```
 
-There are `r sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)` cases that meet the WHO's physical activity recommendation of 600 MET-minutes per week. This makes up `r (sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)/nrow(physical_met_group)) |> scales::percent()` of the data.
+There are `r sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)` cases that meet the WHO's physical activity recommendation of 600 MET-minutes per week. This makes up ~`r (sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)/nrow(physical_met_group)) |> scales::percent()` of the data.
 ```{r}
 janitor::tabyl(physical_met_group, MET_week_group)
 ```
