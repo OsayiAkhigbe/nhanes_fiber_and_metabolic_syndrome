@@ -589,14 +589,14 @@ paq_clean_unclean <- paq_sel_week |>
     
     # Total hours
     ##################don't need this if >16_hours question is based on sub-domains
-    hours = rowSums(
+    total_hours = rowSums(
       paq_sel_week |> 
       replace(is.na(paq_sel_week), 0) |> 
       select(ends_with("_min")) / 60
       ),
     
     # Activity within a sub-domain makes up more then 16 hours in a day (Yes == 16)
-    `>16_hours` = case_when(
+    `>16_hours_sub` = case_when(
       vw_min/60 > 16 |
       mw_min/60 > 16 |
       wb_min/60 > 16 |
@@ -606,6 +606,10 @@ paq_clean_unclean <- paq_sel_week |>
       ),
     
     # Activity in a day last longer then 24 hours
+    `>24_hours_total` = case_when(
+      total_hours > 24 ~ 24,
+      TRUE ~ 0
+      ),
     
     # When activity is more then 7 days a week (Yes == 7)
     `>7_days` = case_when(
@@ -630,21 +634,27 @@ paq_clean_unclean <- paq_sel_week |>
     # remove case if any of above meet remove conditions
     # label to be removed later
     remove_if_not_0 = case_when(
-      `>16_hours` == 16 |
-      `>7_days`   == 7  |
-      `0_days_but_>0_value` == 1 ~ 
-        `>16_hours` + `>7_days` + `0_days_but_>0_value`,
+      `>16_hours_sub`       == 16 |
+      `>7_days`             == 7  |
+      `0_days_but_>0_value` == 1  |
+      `>24_hours_total`     == 24
+      ~
+        `>16_hours_sub`       + 
+        `>7_days`             + 
+        `0_days_but_>0_value` +
+        `>24_hours_total`,
       
-      `>16_hours` == 0 &
-      `>7_days`   == 0 &
-      `0_days_but_>0_value` == 0 ~ 0,
+      `>16_hours_sub`       == 0 &
+      `>7_days`             == 0 &
+      `0_days_but_>0_value` == 0 &
+      `>24_hours_total`     == 0 ~ 0,
       
-      TRUE ~ -99
+      TRUE ~ -99 # output error needing to be fixed
       ) 
   )
 
 paq_clean <- paq_clean_unclean |>
-  filter(remove_if_not_0 == 0)
+  filter(remove_if_not_0 == 0) |> view()
 ```
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
@@ -662,8 +672,8 @@ physical_met_week <- paq_clean |>
         vl_min * vl_days * 8 +
         ml_min * ml_days * 4
     ) |> 
-  select(!c(hours, 
-            `>16_hours`, 
+  select(!c(total_hours, 
+            `>16_hours_sub`, 
             `>7_days`, 
             `0_days_but_>0_value`, 
             `remove_if_not_0`))
