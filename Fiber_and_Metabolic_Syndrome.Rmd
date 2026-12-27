@@ -593,13 +593,15 @@ paq_clean_unclean <- paq_sel_week |>
     
     # Activity within a sub-domain makes up more then 16 hours in a day (Yes == 16)
     `>16_hours` = case_when(
-      vw_days > 16 |
-      mw_days > 16 |
-      wb_days > 16 |
-      vl_days > 16 |
-      ml_days > 16 ~ 16,
+      vw_min/60 > 16 |
+      mw_min/60 > 16 |
+      wb_min/60 > 16 |
+      vl_min/60 > 16 |
+      ml_min/60 > 16 ~ 16,
       TRUE ~ 0
       ),
+    
+    # Activity in a day last longer then 24 hours
     
     # When activity is more then 7 days a week (Yes == 7)
     `>7_days` = case_when(
