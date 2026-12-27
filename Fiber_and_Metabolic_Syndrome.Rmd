@@ -570,7 +570,7 @@ paq_sel_week <- paq |>
     vl_days  = PAQ655,
     ml_min   = PAD675,
     ml_days  = PAQ670
-  )
+  ) 
 ```
 
 cleaning data
@@ -640,7 +640,7 @@ paq_clean_unclean <- paq_sel_week |>
   )
 
 paq_clean <- paq_clean_unclean |>
-  filter(remove_if_not_0 == 0)
+  filter(remove_if_not_0 != 0) |> view()
 ```
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
@@ -665,6 +665,7 @@ physical_met_week <- paq_clean |>
             `remove_if_not_0`))
 
 ```
+
 If all sub-domain's are missing for a case. The case is excluded from analysis.
 So I will set all met_week values that equal 0 back to NA
 ```{r}
@@ -679,26 +680,25 @@ do some visualizations of physical met scores
 
 Some outlines are giving the distribution a high right skew.
 ```{r}
-physical_met_week$met_week |> hist()
+physical_met_week$met_week |> 
+  hist(
+    xlab = "MET Scores per Week",
+    main = "Histogram of Physical MET Scores per Week"
+    )
 ```
+"
+Throughout a week, including activity for work, during transport and leisure time,
+adults should do at least
 
+- 150 minutes of moderate-intensity physical activity OR
 
-0.2175
-<600
-0.95 (0.82, 1.10)
-0.5025
+- 75 minutes of vigorous-intensity physical activity OR
 
->=600
-0.80 (0.69, 0.93)
-0.0046
+- An equivalent combination of moderate- and vigorous-intensity physical activity achieving at least 600 MET-minutes.
+"
+from: GPAQ Analysis Guide
 
-Missing
-0.83 (0.75, 0.93)
-0.0014"
-
-*why this grouping?*
-
-then categorize
+Categorizing based on 
 ```{r}
 physical_met_group <-  physical_met_week |> 
   mutate(
