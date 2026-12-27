@@ -2,13 +2,12 @@
 title: "Association Between Fiber with CVD and All-Cause-Mortality (NHANES 2017-2018)"
 output: html_document
 ---
+
 Data created: 2026-11-14
 
 Author: Osayi Akhigbe
 
-# {.tabset}
-
-
+#  {.tabset}
 
 ## What is this project
 
@@ -18,24 +17,21 @@ Association of dietary fiber intake with all-cause and cardiovascular mortality 
 
 Analysis is preformed only on complete observations. (Complete Case Analysis)
 
-- The standard missing treatment. But can introduce bias when the data isn't missing completely at random (MCAR) 
+- The standard missing treatment. But can introduce bias when the data isn't missing completely at random (MCAR)
 
 - Large potions of data missing for several variables. Overcome by large sample.
 
-**Fiber Observed Predictor** 
+**Fiber Observed Predictor**
 
-abstract: 
+abstract:
 
-Dietary Fiber is indigestible plant material. It passes through the destructive tracked impacting multiple body system along with way. Higher dietary Fiber intake is associated with numerous health benefits. Many of these benefits could lower CVD and overall mortality rate. But it's overall impact on all case mortality is unclear. The purpose of this replication study is to provide ....
+Dietary fiber is indigestible plant material that passes through the digestive tract, influencing multiple body systems along the way. Higher dietary fiber intake is associated with numerous health benefits, many of which may contribute to reduced cardiovascular disease (CVD) risk and overall mortality. However, its overall impact on all-cause mortality remains unclear. The purpose of this replication study is to provide ...
 
-There are two primery types of dietary fiber: soluble and insoluble. They both have different health benefits and are found in a wide variety of plant foods in varying amounts.
-
+There are two primary types of dietary fiber: soluble and insoluble. Both offer different health benefits and are found in a wide variety of plant-based foods in varying amounts.
 
 what is the goal of this analysis....
 
-
-
-Fiber is defined as ___ in the data...
+Fiber is defined as \_\_\_ in the data...
 
 Fiber data is found in the CDC NHANES Data...
 
@@ -53,16 +49,9 @@ all cause and CVD...
 
 probably not much to add here...
 
-
 **Covariates**
 
 Dietary fiber is primarily acquired from hole plant foods. Higher intakes of hole plant foods have been associated with numerous health benefits including a lowering of both CVD risk and all-case mortality. Naturally, there are a wide scope of dietary commissariats to be controlled for. Demographic and scieo economic variables and nessasry covariates as well as physical activity...
-
-
-
-
-
-
 
 BMI variable excluded...
 
@@ -92,11 +81,6 @@ pacman::p_load(                                    # loads the following package
 )
 ```
 
-
-
-
-
-
 ## *CDC NHANES Data used*
 
 The Data comes from The National Health and Nutrition Examination Survey (NHANES) 2017-2018 Index: <https://wwwn.cdc.gov/nchs/nhanes/continuousnhanes/default.aspx?BeginYear=2017>
@@ -110,6 +94,7 @@ cross-sectional...
 **Data from NHANES 1999-2016 will be included later**
 
 Create directory (hidden for Unix and git) to store all downloaded data sets
+
 ```{r}
 # if .data_sets doesn't exist
 if (!here(".data_sets") |> 
@@ -119,8 +104,8 @@ if (!here(".data_sets") |>
 } 
 ```
 
-
 Function to download and save nhanes data frames if not already downloaded.
+
 ```{r}
 nhanes_data_grab <- function(file_name, codebook) {
   if(file.exists(here(".data_sets", paste0(file_name, ".rds")))) {  # if file given .rds exists 
@@ -138,7 +123,7 @@ nhanes_data_grab <- function(file_name, codebook) {
 
 **Demographic covariates included:**
 
-age, sex, race, poverty income ratio, Education, from `DEMO_[years]` in Demographics Data 
+age, sex, race, poverty income ratio, Education, from `DEMO_[years]` in Demographics Data
 
 - "Age in years of the participant at the time of screening. Individuals 80 and over are topcoded at 80 years of age." (Let: `age` = `RIDAGEYR`)
 
@@ -148,21 +133,21 @@ age, sex, race, poverty income ratio, Education, from `DEMO_[years]` in Demograp
 
 - poverty income ratio is the ratio of family income to poverty (Let: `poverty_income_ratio` = `INDFMPIR`)
 
-  Grouped by: 
-  
-    - poor (<1.0) 
-    
-    - nearly poor (1.0–1.9) 
-    
-    - middle income (2.0–3.9)
-    
-    - high income (≥4.0)
+  Grouped by:
 
-- Education for ages >= 20 "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?" (Let: `education` = `DMDEDUC2`)
+  - poor (\<1.0)
+
+  - nearly poor (1.0–1.9)
+
+  - middle income (2.0–3.9)
+
+  - high income (≥4.0)
+
+- Education for ages \>= 20 "What is the highest grade or level of school {you have/SP has} completed or the highest degree {you have/s/he has} received?" (Let: `education` = `DMDEDUC2`)
+
 ```{r}
 demo <- nhanes_data_grab("demo", paste0("DEMO_", LETTERS[10]))
 ```
-
 
 **Study's predictor**
 
@@ -172,20 +157,17 @@ Total Fiber intake (g/day) from data file `DR1TOT_[years]` in Dietary Interview 
 
 **Dietary covariates included:**
 
-Energy (kcal) from `DR1TOT_[years]` in Dietary Interview (let: `energy` = `DR1TKCAL`)
-"Dietary Interview - Total Nutrient Intakes, First Day"
+Energy (kcal) from `DR1TOT_[years]` in Dietary Interview (let: `energy` = `DR1TKCAL`) "Dietary Interview - Total Nutrient Intakes, First Day"
 
 ```{r}
 diet <- nhanes_data_grab("diet", paste0("DR1TOT_", LETTERS[10])) 
 ```
 
-
 **Health behavior covariates included:**
 
 Smoking is classified as Never, Former, or Now
 
-information on Tobacco use and how it's defined can be found here: 
-<https://www.cdc.gov/nchs/hus/sources-definitions/tobacco-use.htm>
+information on Tobacco use and how it's defined can be found here: <https://www.cdc.gov/nchs/hus/sources-definitions/tobacco-use.htm>
 
 ```{r}
 smoke <- nhanes_data_grab("smoke", paste0("SMQ_", LETTERS[10]))
@@ -193,7 +175,7 @@ smoke <- nhanes_data_grab("smoke", paste0("SMQ_", LETTERS[10]))
 
 Two questions are asked:
 
-“Have you smoked at least 100 cigarettes in your entire life?” 
+“Have you smoked at least 100 cigarettes in your entire life?”
 
 With responses found in object `SMQ020` (Let: `smoked` = `SMQ020`).
 
@@ -214,7 +196,7 @@ factor options are:
 - 2 = Some days
 - 3 = Not at all
 
-`smoking_status` can either be never, former or current. 
+`smoking_status` can either be never, former or current.
 
 *if* `never` then:
 
@@ -232,11 +214,12 @@ factor options are:
 
 - `smoked` is `Yes` - “Have you smoked at least 100 cigarettes in your entire life?”
 
-*and* 
+*and*
 
 - `still_smoke` is `Every day` or `Some days` - If yes, “Do you smoke cigarettes now?”
 
 Make new smoke_status variable that can be ever, Former or Current.
+
 ```{r}
 smoking_status <- smoke |> 
   select(
@@ -264,6 +247,7 @@ smoking_status <- smoke |>
 ```
 
 Should there really be that much missing data for still_smoke?
+
 ```{r}
 smoking_status |> 
   inspect_cat() |> 
@@ -272,7 +256,8 @@ smoking_status |>
 
 The difference between total `still_smoke` = `NA` & `smoked` = `No` should be equal to `smoked` = NA
 
-They are equal. So yes, this much missingness is expected. most of the missingness comes from the `smoked` equals `No`. So you cna't still smoke if you never started smoking. 
+They are equal. So yes, this much missingness is expected. most of the missingness comes from the `smoked` equals `No`. So you cna't still smoke if you never started smoking.
+
 ```{r}
 abs(
 # number of NA's in still_smoke
@@ -289,14 +274,11 @@ smoking_status |>
   nrow()
 ```
 
-
 Alcohol use is classified as Never, Former, Mild, Moderate, Heavy, Missing
 
-I'm going to be using the classifications based on a 2023 cross-sectional analysis:
-Association between daily alcohol consumption and serum alpha klotho levels among U.S. adults over 40 years old: a cross-sectional study
-<https://link.springer.com/article/10.1186/s12889-023-16830-1>
+I'm going to be using the classifications based on a 2023 cross-sectional analysis: Association between daily alcohol consumption and serum alpha klotho levels among U.S. adults over 40 years old: a cross-sectional study <https://link.springer.com/article/10.1186/s12889-023-16830-1>
 
-`never` "< 12 drinks in a lifetime" 
+`never` "\< 12 drinks in a lifetime"
 
 Data moved to Mobile Examination Center (MEC)?
 
@@ -304,39 +286,31 @@ replaced with `ALQ111` - Ever had a drink of any kind of alcohol
 
 The following questions are asked only if `drink`== "Yes"
 
-
-`former` ≥ 12 drinks in 1 year and did not drink last year, 
-or did not drink last year but drank ≥ 12 drinks in a lifetime" 
+`former` ≥ 12 drinks in 1 year and did not drink last year, or did not drink last year but drank ≥ 12 drinks in a lifetime"
 
 Data moved to Mobile Examination Center (MEC)?
 
 replaced with `ALQ111` - Ever had a drink of any kind of alcohol
 
+`mild` "≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, or binge drinking [≥ 4 drinks/occasion for females, ≥ 5 drinks/occasion for males] on 1 day per month"
 
-`mild` "≤ 1 drink per day for females, ≤ 2 drinks per day for males on average over the past year, 
-or binge drinking [≥ 4 drinks/occasion for females, ≥ 5 drinks/occasion for males] on 1 day per month" 
+`moderate` "≤ 2 drinks per day for females, ≤ 3 drinks per day for males, or binge drinking on 2 \~ 5 days per month);"
 
+`heavy` ≥ 3 drinks per day for females, ≥ 4 drinks per day for males, or binge drinking ≥ 5 days per month)."
 
-`moderate` "≤ 2 drinks per day for females, ≤ 3 drinks per day for males, 
-or binge drinking on 2 ~ 5 days per month);" 
+CDC defines binge drinking as "Four or more drinks for women, or five or more drinks for men during an occasion." <https://www.cdc.gov/drink-less-be-your-best/facts-about-excessive-drinking/index.html>
 
-`heavy` ≥ 3 drinks per day for females, ≥ 4 drinks per day for males, 
-or binge drinking ≥ 5 days per month)."
-
-
-CDC defines binge drinking as "Four or more drinks for women, or five or more drinks for men during an occasion."
-<https://www.cdc.gov/drink-less-be-your-best/facts-about-excessive-drinking/index.html>
-
-So the binge varaible is `ALQ170` - Past 30 days # times 4-5 drinks on an oc
+So the binge varaible is `ALQ170` - Past 30 days \# times 4-5 drinks on an oc
 
 Lets Download the data from CDC NHANES
+
 ```{r}
 alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 ```
 
-
 Create categories for alcohol use
-```{r} 
+
+```{r}
 # need sex and age variables from demo data
 
 alq_cat <- demo |> 
@@ -400,52 +374,38 @@ alq_cat <- demo |>
 janitor::tabyl(alq_cat, alcohol_cat)
 ```
 
-
-
 remove this ###############3
+
 ```{r}
  alq_cat|> 
   vis_dat()
 ```
 
+remove this ###################333 What do the factor variables look like?
 
-
-remove this ###################333
-What do the factor variables look like?
 ```{r}
 alq_cat |> 
   inspectdf::inspect_cat() |> 
   inspectdf::show_plot()
 ```
 
-
-
 summary table of alcohol_cat
 
-Female were about 
+Female were about
 
 questions:
 
-
-1. why is the youngest age 27?
+1.  why is the youngest age 27?
 
 Median (Q1, Q3)
 
-so 
+so
 
-for heavy 
-39 is the Median
-27 is lower quartile
-54 is upper quartile
+for heavy 39 is the Median 27 is lower quartile 54 is upper quartile
 
-
-
-2. range NA for binge and day_drink
-these are not ranges. there Q1 and Q3.
-regardless these rows are not very useful
+2.  range NA for binge and day_drink these are not ranges. there Q1 and Q3. regardless these rows are not very useful
 
 Females appear to be more likely to never drink or drink moderately.
-
 
 ```{r}
 alq_cat |> 
@@ -456,10 +416,7 @@ alq_cat |>
   )
 ```
 
-
 checking age. Should have a range from 18 to 80
-
-
 
 ```{r}
 alq_cat |> 
@@ -470,10 +427,10 @@ alq_cat |>
     ) |> 
   ungroup()
 ```
-It appears that former drinkers are more likely to be older. This might not mean much since former drinkers must first at an earlier point have been a drinker. 
 
-visualize relation between age and alcohol_cat
-##################33should sort by mean or median age
+It appears that former drinkers are more likely to be older. This might not mean much since former drinkers must first at an earlier point have been a drinker.
+
+visualize relation between age and alcohol_cat ##################33should sort by mean or median age
 
 ```{r}
 alq_cat |> 
@@ -492,22 +449,20 @@ alq_cat |>
     fill = "white")
 ```
 
-Physical activity as defined by the World Health Organization (WHO) Global Physical Activity
-Questionnaire (GPAQ) (GPAQ analysis guide) (face-to-face interview of 16 questions) is the total vigorous and moderate activity performed throughout a given day. This includes activity's for work, leisure and active transportation such as walking and biking. Moderate and Vigorous activity is denoted by either high or moderate effort, high heart rate, and breathing intensity.
-<https://www.who.int/teams/noncommunicable-diseases/surveillance/systems-tools/physical-activity-surveillance>
-
+Physical activity as defined by the World Health Organization (WHO) Global Physical Activity Questionnaire (GPAQ) (GPAQ analysis guide) (face-to-face interview of 16 questions) is the total vigorous and moderate activity performed throughout a given day. This includes activity's for work, leisure and active transportation such as walking and biking. Moderate and Vigorous activity is denoted by either high or moderate effort, high heart rate, and breathing intensity. <https://www.who.int/teams/noncommunicable-diseases/surveillance/systems-tools/physical-activity-surveillance>
 
 data is from NHANES: Questionnaire Data Physical Activity (`PAQ_J`)
+
 ```{r}
 paq <- nhanes_data_grab("paq", paste0("PAQ_", LETTERS[10]))
 ```
-
 
 Suggested metabolic equivalent (MET)
 
 data values are all in minutes/day
 
 selected relevant variable
+
 ```{r}
 paq_sel <- paq |> 
   select(
@@ -520,29 +475,18 @@ paq_sel <- paq |>
   )
 ```
 
-
 Missing data is assumed to be 0.
 
 "Suggested metabolic equivalent (MET) scores for the activities listed in this file are included in Appendix 1."
 
-"
-Appendix 1. Suggested MET Scores
-Variable 	Label 	Score
-PAD615 	Vigorous work-related activity 	8.0
-PAD630 	Moderate work-related activity 	4.0
-PAD645 	Walking or bicycling for transportation 	4.0
-PAD660 	Vigorous leisure-time physical activity 	8.0
-PAD675 	Moderate leisure-time physical activity 	4.0
-"
+" Appendix 1. Suggested MET Scores Variable Label Score PAD615 Vigorous work-related activity 8.0 PAD630 Moderate work-related activity 4.0 PAD645 Walking or bicycling for transportation 4.0 PAD660 Vigorous leisure-time physical activity 8.0 PAD675 Moderate leisure-time physical activity 4.0 "
 
-to get the MET Scores just multiple the data value my it's corresponding Score. then add the all up.
-for example
-SEQN: 93715 would get 600(Vigorous) + 240(Moderate) + 20(Walking or bicycling) + 60(Vigorous) =
-600(8) + 240(4) + 20(4) + 60(8) = `r 600*8 + 240*4 + 20*4 + 60*8`
+to get the MET Scores just multiple the data value my it's corresponding Score. then add the all up. for example SEQN: 93715 would get 600(Vigorous) + 240(Moderate) + 20(Walking or bicycling) + 60(Vigorous) = 600(8) + 240(4) + 20(4) + 60(8) = `r 600*8 + 240*4 + 20*4 + 60*8`
 
 also those values add up to `r ((600 + 240 + 20 + 60)/60) |> round(2)` hour per day.
 
 MET Score for an unspecified day of the week
+
 ```{r}
 physical_met_min <- paq_sel |> 
   # replace NA values with 0
@@ -579,10 +523,10 @@ paq_sel_week <- paq |>
 
 cleaning data
 
-Not sure why if there are more then 7 days in a day column the value is 99
-and for minutes it's 9999
+Not sure why if there are more then 7 days in a day column the value is 99 and for minutes it's 9999
 
 Make it easy to see result of case_when before removing the case.
+
 ```{r}
 paq_clean_unclean <- paq_sel_week |> 
   replace(is.na(paq_sel_week), 0) |> 
@@ -615,14 +559,6 @@ paq_clean_unclean <- paq_sel_week |>
       ),
     
     # 0 days but more then 0 value 
-    #`0_days_but_>0_value` = case_when( 
-    #  vw_days == 0 & vw_min > 0 |
-    #  mw_days == 0 & mw_min > 0 |
-    #  wb_days == 0 & wb_min > 0 |
-    #  vl_days == 0 & vl_min > 0 |
-    #  ml_days == 0 & ml_min > 0 ~ 1,
-    #  TRUE ~ 0
-    #),
     `0_days_but_>0_value` = case_when(
       pick(ends_with("_days")) |>  
         rowSums(na.rm = TRUE) == 0 &
@@ -634,20 +570,6 @@ paq_clean_unclean <- paq_sel_week |>
     # remove case if any of above meet remove conditions
     # label to be removed later
     remove_if_not_0 = case_when(
-     # `>16_hours_sub`       == 16 |
-     # `>7_days`             == 7  |
-     # `0_days_but_>0_value` == 1  |
-     # `>24_hours_total`     == 24
-     # ~
-     #   `>16_hours_sub`       + 
-     #   `>7_days`             + 
-     #   `0_days_but_>0_value` +
-     #   `>24_hours_total`,
-     # 
-     # `>16_hours_sub`       == 0 &
-     # `>7_days`             == 0 &
-     # `0_days_but_>0_value` == 0 &
-     # `>24_hours_total`     == 0 ~ 0,
        pick(contains(">")) |> 
          rowSums() != 0 ~ rowSums(pick(contains(">"))),
        TRUE ~ 0,
@@ -656,30 +578,18 @@ paq_clean_unclean <- paq_sel_week |>
 
 paq_clean <- paq_clean_unclean |>
   filter(remove_if_not_0 == 0)
-
 ```
 
 cases to be removed
+
 ```{r}
 paq_clean_unclean |> filter(remove_if_not_0 != 0)
 ```
+
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
-testing
-```{r}
-paq_sel_week |> 
-  mutate(`0_days_but_>0_value` = case_when(
-    pick(ends_with("_days")) |>  
-      rowSums(na.rm = TRUE) == 0 &
-    pick(ends_with("_min")) |> 
-      rowSums(na.rm = TRUE) > 0 ~ 1,
-    TRUE ~ 0
-    )
-  )
-```
-
-
 Total physical met scores per week of cleaned data
+
 ```{r}
 physical_met_week <- paq_clean |> 
   mutate(
@@ -690,27 +600,23 @@ physical_met_week <- paq_clean |>
         vl_min * vl_days * 8 +
         ml_min * ml_days * 4
     ) |> 
-  select(!c(total_hours, 
-            `>16_hours_sub`, 
-            `>7_days`, 
-            `0_days_but_>0_value`, 
-            `remove_if_not_0`))
-
+  select(!c(total_hours,  
+            remove_if_not_0,
+            contains(">")))
 ```
 
-If all sub-domain's are missing for a case. The case is excluded from analysis.
-So I will set all met_week values that equal 0 back to NA
+If all sub-domain's are missing for a case. The case is excluded from analysis. So I will set all met_week values that equal 0 back to NA
+
 ```{r}
 physical_met_week[physical_met_week == 0] <- NA
 ```
-
-
 
 Continuous indicator MET-minutes per week
 
 do some visualizations of physical met scores
 
 Some outlines are giving the distribution a high right skew.
+
 ```{r}
 physical_met_week$met_week |> 
   hist(
@@ -719,20 +625,18 @@ physical_met_week$met_week |>
     )
 ```
 
-"
-Throughout a week, including activity for work, during transport and leisure time,
-adults should do at least
+" Throughout a week, including activity for work, during transport and leisure time, adults should do at least
 
 - 150 minutes of moderate-intensity physical activity OR
 
 - 75 minutes of vigorous-intensity physical activity OR
 
-- An equivalent combination of moderate- and vigorous-intensity physical activity achieving at least 600 MET-minutes.
-"
+- An equivalent combination of moderate- and vigorous-intensity physical activity achieving at least 600 MET-minutes. "
 
 from: GPAQ Analysis Guide
 
-Categorizing based on 
+Categorizing based on
+
 ```{r}
 physical_met_group <-  physical_met_week |> 
   mutate(
@@ -745,19 +649,20 @@ physical_met_group <-  physical_met_week |>
   )
 ```
 
-There are `r sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)` cases that meet the WHO's physical activity recommendation of 600 MET-minutes per week. This makes up ~`r (sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)/nrow(physical_met_group)) |> scales::percent()` of the data.
+There are `r sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)` cases that meet the WHO's physical activity recommendation of 600 MET-minutes per week. This makes up \~`r (sum(physical_met_group$MET_week_group == ">=600", na.rm = TRUE)/nrow(physical_met_group)) |> scales::percent()` of the data.
+
 ```{r}
 janitor::tabyl(physical_met_group, MET_week_group)
 ```
 
-
 **Clinical covariates included:**
 
-Blood Pressure from `BPX_J` in Examination Data 
+Blood Pressure from `BPX_J` in Examination Data
 
 - `systolic_BP`((1st rdg) mm Hg) object name is `BPXSY1`
 
 - `diastolic_BP`((1st rdg) mm Hg) object name is `BPXDI1`
+
 ```{r}
 bpx <- nhanes_data_grab("bpx", "BPX_J")
 ```
@@ -765,27 +670,31 @@ bpx <- nhanes_data_grab("bpx", "BPX_J")
 Waist Circumference from `BMX_J` in Examination Data
 
 `Waist_circumference`(cm) object name is `BMXWAIST`
+
 ```{r}
 bmx <- nhanes_data_grab("bmx", "BMX_J")
 ```
 
-Plasma Fasting glucose from `GLU_J` in Laboratory Data for 
+Plasma Fasting glucose from `GLU_J` in Laboratory Data for
 
 `glucose`(mg/dL) object name is `LBXGLU`
+
 ```{r}
 glu <- nhanes_data_grab("glu", "GLU_J")
 ```
 
-HDL Cholesterol from `HDL_J` in Laboratory Data 
+HDL Cholesterol from `HDL_J` in Laboratory Data
 
 `hdl_cholesterol`(mg/dL) object name is `LBDHDD`
+
 ```{r}
 hdl <- nhanes_data_grab("hdl", "HDL_J")
 ```
 
-Triglycerides from `HDL_J` in Laboratory Data 
+Triglycerides from `HDL_J` in Laboratory Data
 
 `triglycerides`(mg/dL) object name is `LBXTR`
+
 ```{r}
 trig <- nhanes_data_grab("trig", "TRIGLY_J")  # LDL not needed for MetS
 ```
@@ -798,8 +707,8 @@ Taking Prescription for high Blood Pressure from `BPQ_J` in Questionnaire Data
 bpq <- nhanes_data_grab("bpq", "BPQ_J")
 ```
 
-
 *Merge all demographic data sets by Sequence Number (SEQN) and select for veriabls of interest*
+
 ```{r}
 nhanes_selected <- demo |>
   full_join(diet, by = "SEQN") |>
@@ -844,6 +753,7 @@ nhanes_selected |>
 ```
 
 nhanes_selected classifications
+
 ```{r}
 nhanes_selected |> 
   visdat::vis_dat()
@@ -854,6 +764,7 @@ nhanes_selected |>
 ##################### is this rounded before cat?
 
 reclassify `poverty_income_ratio`
+
 ```{r}
 nhanes_selected <- nhanes_selected |> 
   mutate(
@@ -885,10 +796,10 @@ janitor::tabyl(nhanes_selected, poverty_cat) |>
     )
 ```
 
-
 **Fiber Tertiles**
 
 Using ntile from dplyr
+
 ```{r}
 # add tertiles to nhanes_selected
 nhanes_selected <- nhanes_selected |> 
@@ -913,6 +824,7 @@ janitor::tabyl(nhanes_selected, fiber_tertiles) |>
 ```
 
 ranges of each tertiles
+
 ```{r}
 nhanes_selected |> 
   group_by(fiber_tertiles) |> 
@@ -922,29 +834,23 @@ nhanes_selected |>
   gt::gt(caption = "Dietary Fiber Tertile table")
 ```
 
+***Metabolic syndrome (MetS)***
 
-Metabolic syndrome (MetS) has multiple definitions with different clusters of factors that contribute to a increased risk of CVD and Diabetes melitus type 2 <https://pmc.ncbi.nlm.nih.gov/articles/PMC3115896/>.
-For the purpose of this study we'll be using the Adult Treatment Panel III (ATP III) diagnosis criteria. The criteria are as followed elevated waist circumference, triglycerides, blood pressure, fasting glucose and lowered HDL-cholesterol. <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
+Metabolic syndrome (MetS) has multiple definitions with different clusters of factors that contribute to a increased risk of CVD and Diabetes melitus type 2 <https://pmc.ncbi.nlm.nih.gov/articles/PMC3115896/>. For the purpose of this study we'll be using the 2005 Adult Treatment Panel III (ATP III) diagnosis criteria. The criteria are as followed elevated waist circumference, triglycerides, blood pressure, fasting glucose and lowered HDL-cholesterol. <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
 
-I believe this sentence maybe a mistake in the paper: 
-"We did not adjust for body mass index (BMI) since central obesity is a defining component of MetS and adjusting for it could constitute adjusting for central obesity, which is a diagnostic criterion for MetS, may introduce collider bias." <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
+I believe this sentence maybe be a mistake in the original paper: "We did not adjust for body mass index (BMI) since central obesity is a defining component of MetS and adjusting for it could constitute adjusting for central obesity, which is a diagnostic criterion for MetS, may introduce collider bias." <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
 
 If BMI is not to be adjusted for due to the potential for introducing collider bias, then the other ATP III criteria (waist circumference, triglycerides, HDL-C, blood pressure and glucose) should also be dropped for the same reason. Insted, they are included as covariates. Also the rest of the study indicates they are adjusting for BMI. See section 3.1 table 1; 3.3 Figure 2 & Table 2; 3.5 Table 3; and 3.8.
 
-For this replication, we will be adjusting for BMI as well as the rest of the ATP III criteria. Following the studies reported Hazard ratios.
+For this replication, we will be adjusting for BMI as well as the rest of the ATP III criteria as a single MetS variable. This puts us in line to follow the studies reported Hazard ratios.
 
-In 2011-2012 the US had a prevalence of 34.7% for MetS according to an NHANES cross-section.
-<https://jamanetwork.com/journals/jama/fullarticle/2293286#jld150012r5>
+The significants of MetS:
 
-Dietary fiber intake is negatively associated with Metabolic syndrome. So we must control for MetS.
-<https://pmc.ncbi.nlm.nih.gov/articles/PMC5793252/>
+Using the 2005 ATP III MetS definition a 2023 prospective cohort study found that participants with MetS had a 24% increased risk of all cause mortality and 44% increased risk of CVD. <https://pubmed.ncbi.nlm.nih.gov/37669100/>
 
-See more information about MetS from
-<https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
+In 2011-2012 the US had a prevalence of 34.7% for MetS according to an NHANES cross-section. <https://jamanetwork.com/journals/jama/fullarticle/2293286#jld150012r5>
 
-
-Classifications are based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
-Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
+Dietary fiber intake has been shown to be negatively associated with Metabolic syndrome. So it's impotent to consider MetS as a covariate when evaluating the Association between Dietary Fiber intake with CVD and All-Cause_Mortality. <https://pmc.ncbi.nlm.nih.gov/articles/PMC5793252/>
 
 "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
 ```{r}
@@ -1002,7 +908,6 @@ mets_df <- nhanes_selected |>
   filter(n_criteria >= 3 & age >= 18)  # ATP III MetS definition applies to Adults only.
 ```
 
-
 Making sure the new n_criteria variable is predictive
 
 There are `r mets_df |> count()` total subjects that meet the ATP III criteria for metabolic syndrome
@@ -1010,7 +915,6 @@ There are `r mets_df |> count()` total subjects that meet the ATP III criteria f
 ```{r}
 janitor::tabyl(mets_df, n_criteria) 
 ```
-
 
 ```{r}
 # full n_criteria subset accounted for
@@ -1021,6 +925,7 @@ janitor::tabyl(mets_df, n_criteria) |>
 ```
 
 ##########################find a btter way to test then viewing...
+
 ```{r}
 ## Check all criteria for in spread sheet
 #mets_df |> filter(sex == "Female") |> 
@@ -1035,13 +940,12 @@ janitor::tabyl(mets_df, n_criteria) |>
 
 ```
 
-
-**numeric**
-looks good but check all filtered observations that have data out of range for 1 criteria. this will conferm that the filtering worked as intended.
+**numeric** looks good but check all filtered observations that have data out of range for 1 criteria. this will conferm that the filtering worked as intended.
 
 Comparing the hole set to the MetS set
 
 Hole set
+
 ```{r}
 nhanes_selected |> 
   select(!SEQN) |> 
@@ -1052,13 +956,13 @@ nhanes_selected |>
 MetS set (All participants meet the ATP III criteria for metabolic syndrome)
 
 There is a heavy right skew for glucose, triglycerides and dietary_fiber
+
 ```{r}
 mets_df |> 
   select(!c(SEQN, n_criteria)) |> 
   inspectdf::inspect_num() |> 
   inspectdf::show_plot()
 ```
-
 
 ```{r}
 # check classes
@@ -1067,6 +971,7 @@ mets_df |>
 ```
 
 ### Missingness
+
 ```{r}
 # *** logical objects ***
 # I will be excluding Missing data to replication the study
@@ -1100,18 +1005,21 @@ mets_df |>
 ```
 
 `education` has 0.83% of it's data missing
+
 ```{r}
 mets_df$education |> 
   janitor::tabyl()
 ```
 
 `prescription_for_HBP` has 40.78% of it's data missing
+
 ```{r}
 mets_df$prescription_for_HBP |> 
   janitor::tabyl()
 ```
 
 table of missingness for numeric objects
+
 ```{r}
 mets_df |> 
   select(
@@ -1133,21 +1041,18 @@ mets_df |>
 ```
 
 ages greater than or equal to 80 are set to 80
+
 ```{r}
 hist(mets_df$age)
 ```
 
-
-
 ## *Flavonoid Data used*
 
-Flavonoids are polyphenolic compounds that have been shown to decrease the risk of many health deases including cardiovascular disease. They're found in a large variety of plant foods. 
+Flavonoids are polyphenolic compounds that have been shown to decrease the risk of many health deases including cardiovascular disease. They're found in a large variety of plant foods.
 
-##################Unclear why only flavanones and flavones were used.
-##############33##If this is acctually a study limitation (move to README.md)
+##################Unclear why only flavanones and flavones were used. ##############33##If this is acctually a study limitation (move to README.md)
 
 There found in a wide variety of plant. Flavonoid content can vary depending on plant growing condition.
-
 
 #####chose food exampels based on serving rather then by mass.
 
@@ -1155,13 +1060,11 @@ There found in a wide variety of plant. Flavonoid content can vary depending on 
 
 They are primarily found in citrus fruits like Oranges, Grapefruit lemons etc...
 
-
 `Flavones` (mg) is equal to total `Apigenin` (mg) plus `Luteolin` (mg) consumed.
 
-Found in many different plants including dried tea leaves and herbs like Chamomile and parsley; 
+Found in many different plants including dried tea leaves and herbs like Chamomile and parsley;
 
 citrus foods; cereals and legumes like Millet and sorghum.
-
 
 **Data used:**
 
@@ -1169,10 +1072,10 @@ The Flavonoid Values for USDA Survey Foods and Beverages 2017-2018
 
 Food and Nutrient Database for Dietary Studies (FNDDS) for Flavonoids
 
-Downloading USDA data set from: 
-<https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
+Downloading USDA data set from: <https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/>
 
 Downloads only if the .sas7bdat is not already been saved to the .data_sets directory
+
 ```{r}
 # The USDA .EXE contains both the .pdf codebook and the .sas7bdat data
 # After extraction the .EXE file is removed
@@ -1207,16 +1110,15 @@ if (file.exists(here::here(".data_sets/flav_dr1tot_1718_sas.EXE"))) {
 ```
 
 Importing SAS file for R
+
 ```{r}
 flavonoid <- haven::read_sas(here::here(".data_sets/flav_dr1tot_1718.sas7bdat"))
-```        
+```
 
-
-
-variables
-select flavanones and flavones from day 1
+variables select flavanones and flavones from day 1
 
 all measurements are in milligrams
+
 ```{r}
 flavonoid_selected <- flavonoid |> 
   select(
@@ -1234,6 +1136,7 @@ flavonoid_selected <- flavonoid |>
 ```
 
 Checking to make sure Flavanones equals the sum of Eriodictyol, Hesperetin and Naringenin.
+
 ```{r}
 # Check if there the same
 all.equal( 
@@ -1249,6 +1152,7 @@ all.equal(
 ```
 
 Checking to make sure Flavones equals the sum of Apigenin and Luteolin.
+
 ```{r}
 all.equal(
   flavonoid_selected |> 
@@ -1262,13 +1166,15 @@ all.equal(
 
 ### What do the objects look like?
 
-The classification for all objects is numeric each with some missing values. A portion appear to have either complete data or completely missing data for Flavonoid. 
+The classification for all objects is numeric each with some missing values. A portion appear to have either complete data or completely missing data for Flavonoid.
+
 ```{r}
 flavonoid_selected |> 
   visdat::vis_dat()
 ```
 
 All data values are heavily right skewed. It appears most values are around 0
+
 ```{r}
 flavonoid_selected |> 
   inspectdf::inspect_num() |> 
@@ -1276,6 +1182,7 @@ flavonoid_selected |>
 ```
 
 All `flavonoid_selected` objects have there means and medians very far apart indicating high right skewing. This confirms what we observed for their histograms.
+
 ```{r}
 flavonoid_selected |> 
   select(!SEQN) |>  
@@ -1283,6 +1190,7 @@ flavonoid_selected |>
 ```
 
 Lots of participants have 0 Flavonoid intake.
+
 ```{r}
 flavonoid_selected |> 
   select(!SEQN) |> 
@@ -1296,9 +1204,8 @@ flavonoid_selected |>
   gt::gt()
 ```
 
-
-
 All objects are missing the same amount. Might be the same participants with missing Flavonoid data.
+
 ```{r}
 flavonoid_selected |> 
   summarise(across(everything(), ~ sum(is.na(.x)))) |> 
@@ -1310,12 +1217,6 @@ flavonoid_selected |>
   gt::gt()
 ```
 
-
-
-
-
-
-
 ## *CDC Public-use mortality files from National Death Index*
 
 <https://www.cdc.gov/nchs/linked-data/mortality-files/index.html>
@@ -1326,8 +1227,8 @@ Participants included in the Public-use mortality files are all adults
 
 "regarding vital status was not perturbed."
 
-
 **Download Mortality data**
+
 ```{r}
 mortality_data_years <- c("2017_2018", "2015_2016")    # select mortality years to be downloaded
 
@@ -1401,21 +1302,20 @@ dsn <- read_fwf(file=srvyin,
 
 ```
 
- 
 data header
+
 ```{r}
 dsn |> 
   head()
 ```
+
 ### *What do the variables mean?*
+
 ### **look for Mortality (all-cause, CVD-specific)**
 
+Public-use Linked Mortality Files <https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-file-description.pdf>
 
-Public-use Linked Mortality Files
-<https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-file-description.pdf>
-
-Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Linked Mortality Files
-<https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-files-data-dictionary.pdf>
+Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Linked Mortality Files <https://www.cdc.gov/nchs/data/datalinkage/public-use-linked-mortality-files-data-dictionary.pdf>
 
 **Corect classification**
 
@@ -1425,30 +1325,23 @@ Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Li
 
 `permth_exm` - "Number of Person Months of Follow-up from NHANES Mobile Examination Center (MEC) date"
 
-
 **Incorrect classification. Need change to factor**
 
-`eligstat` - Eligibility status for mortality follow-up. 
-(needs change to factor)
+`eligstat` - Eligibility status for mortality follow-up. (needs change to factor)
 
 - `ineligible = 0`, `eligible = 1`.
 
-
-`MORTSTAT` - participants final determination of vital status. Assumptions are based on weather they link to the NDI. 
-(needs change to factor)
+`MORTSTAT` - participants final determination of vital status. Assumptions are based on weather they link to the NDI. (needs change to factor)
 
 - if `MORTSTAT = 0` then `eligstat = 1` and the participant is assumed alive.
 
-- if `MORTSTAT = 1` then `eligstat = 1` and the participant is considered deceased . 
+- if `MORTSTAT = 1` then `eligstat = 1` and the participant is considered deceased .
 
 - if `MORTSTAT = NA` then `eligstat = 0`.
 
+`ucod_leading` - underlying cause of death
 
-`ucod_leading` - underlying cause of death 
-
-**1 through 10 combined for all cause mortality (Primary outcome)**.
-missing = assumed alive or ineligible. So all cause mortality = !is.na()
-(needs change to factor) 
+**1 through 10 combined for all cause mortality (Primary outcome)**. missing = assumed alive or ineligible. So all cause mortality = !is.na() (needs change to factor)
 
 - if `ucod_leading = 1` then **Diseases of heart (Secondary outcome**
 
@@ -1472,37 +1365,31 @@ missing = assumed alive or ineligible. So all cause mortality = !is.na()
 
 - if `ucod_leading = NA` then `ineligible` or `assumed alive`
 
-
-`diabetes` - Flag variable for multiple causes of death
-(needs change to factor)
+`diabetes` - Flag variable for multiple causes of death (needs change to factor)
 
 - if `diabetes = 0` then diabetes is not listed as a multiple cause of death (No)
 
 - if `diabetes = 1` then diabetes is listed as a multiple cause of death (Yes)
 
-- if `diabetes = NA` then assumed alive, age < 18 or MCOD not available
+- if `diabetes = NA` then assumed alive, age \< 18 or MCOD not available
 
-
-`hyperten` - Flag variable for multiple causes of death.
-(needs change to factor)
+`hyperten` - Flag variable for multiple causes of death. (needs change to factor)
 
 - if `hyperten = 0` then hypertention was not listed as a multiple casue of death (No)
 
 - if `hyperten = 1` then thypertention was listed as a multiple casus of death (Yes)
-
 
 ```{r}
 dsn |> 
   names()
 ```
 
-
 All data values are of class integer
+
 ```{r}
 dsn |> 
   visdat::vis_dat()
 ```
-
 
 ```{r}
 dsn |> 
@@ -1513,6 +1400,7 @@ dsn |>
 How many unique values are there for each object?
 
 looks like all but permth_int and permth_exm are factors
+
 ```{r}
 dsn |> 
   summarise(across(everything(), ~ n_distinct(.x))) |> 
@@ -1583,6 +1471,7 @@ dsn_class_fix |>
 ############Need the rest of the years for more data
 
 show factors Without NA's to better see the groups
+
 ```{r}
 dsn_class_fix |> na.omit() |> 
   inspectdf::inspect_cat() |> 
@@ -1598,6 +1487,7 @@ dsn_class_fix |>
 ```
 
 Summary table of missingness
+
 ```{r}
 dsn |> 
   summarise(across(everything(), ~ sum(is.na(.x)))) |> 
@@ -1615,9 +1505,10 @@ dsn |>
   inspectdf::inspect_num()
 ```
 
-
 ## Merge nhanes and mortality data frames
+
 ############need to Merge all data sets.
+
 ```{r}
 # renaming seqn to SEQN to match NHANES
 dsn_rename <- dsn |> 
@@ -1648,11 +1539,8 @@ all.equal(
 
 ```
 
-
 # Clean up Environment
+
 ```{r}
 # rm(list = ls()[!ls() %in% c("merged_df", "dsn_class_fix", "nhanes_selected")]) 
 ```
-
-
-
