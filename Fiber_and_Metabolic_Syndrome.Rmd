@@ -469,6 +469,7 @@ alq_cat |>
 It appears that former drinkers are more likely to be older. This might not mean much since former drinkers must first at an earlier point have been a drinker. 
 
 visualize relation between age and alcohol_cat
+##################33should sort by mean or median age
 
 ```{r}
 alq_cat |> 
@@ -535,7 +536,7 @@ for example
 SEQN: 93715 would get 600(Vigorous) + 240(Moderate) + 20(Walking or bicycling) + 60(Vigorous) =
 600(8) + 240(4) + 20(4) + 60(8) = `r 600*8 + 240*4 + 20*4 + 60*8`
 
-also those values add up to `r (600 + 240 + 20 + 60)/60 |> round()` hour per day.
+also those values add up to `r ((600 + 240 + 20 + 60)/60) |> round(2)` hour per day.
 
 MET Score for an unspecified day of the week
 ```{r}
@@ -552,7 +553,7 @@ physical_met_min <- paq_sel |>
   )
 ```
 
-Needs more variables like how many days do you work per week
+Needs more variables like how many days do you work per week to calculate MET/Week.
 
 ```{r}
 paq_sel_week <- paq |> 
@@ -572,90 +573,31 @@ paq_sel_week <- paq |>
   )
 ```
 
-total physical met scores per week of all data
-```{r}
-#physical_met_week <- paq_sel_week |> 
-#  replace(is.na(paq_sel_week), 0) |> 
-#  mutate(
-#    physical_met_week = 
-#        vw_min * vw_days * 8 +
-#        mw_min * mw_days * 4 +
-#        wb_min * wb_days * 4 +
-#        vl_min * vl_days * 8 +
-#        ml_min * ml_days * 4
-#    )
-```
-
-cleaning data
-```{r}
-#paq_sel_week |> 
-#  replace(is.na(paq_sel_week), 0) |> 
-#  mutate(
-#    test = case_when(
-#      # When activity makes up more then 16 hours in a day
-#      (
-#      vw_min +
-#      mw_min +
-#      wb_min +
-#      vl_min +
-#      ml_min
-#      ) / 60 > 16 ~ NA, # case needs removal from analyses.
-#      
-#      # When activity is more then 7 days a week
-#      vw_days > 7 |
-#      mw_days > 7 |
-#      wb_days > 7 |
-#      vl_days > 7 |
-#      ml_days > 7 ~ NA,
-#      
-#      # 0 days but more then 0 value 
-#      # case tested by setting any *_min = 1
-#      vw_days == 0 & vw_min > 0 |
-#      mw_days == 0 & mw_min > 0 |
-#      wb_days == 0 & wb_min > 0 |
-#      vl_days == 0 & vl_min > 0 |
-#      ml_days == 0 & ml_min > 0 ~ NA,
-#      
-#      
-#      
-#      # else it's evaluated
-#      TRUE ~
-#        vw_min * vw_days * 8 +
-#        mw_min * mw_days * 4 +
-#        wb_min * wb_days * 4 +
-#        vl_min * vl_days * 8 +
-#        ml_min * ml_days * 4
-#      )
-#    
-#    ) |> 
-#  # remove case if test == NA
-#  
-#  
-#  
-#  view()
-```
-
 cleaning data
 
 Not sure why if there are more then 7 days in a day column the value is 99
 
-a total of 1
-Make it easy to see why case is removed while testing
+Make it easy to see result of case_when before removing the case.
 ```{r}
 paq_clean_unclean <- paq_sel_week |> 
   replace(is.na(paq_sel_week), 0) |> 
   mutate(
     
     # Total hours
+    ##################don't need this if >16_hours question is based on sub-domains
     hours = rowSums(
       paq_sel_week |> 
       replace(is.na(paq_sel_week), 0) |> 
       select(ends_with("_min")) / 60
       ),
     
-    # Activity makes up more then 16 hours in a day (Yes == 16)
+    # Activity within a sub-domain makes up more then 16 hours in a day (Yes == 16)
     `>16_hours` = case_when(
-      hours > 16 ~ 16,
+      vw_days > 16 |
+      mw_days > 16 |
+      wb_days > 16 |
+      vl_days > 16 |
+      ml_days > 16 ~ 16,
       TRUE ~ 0
       ),
     
@@ -704,8 +646,6 @@ A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases
 
 Total physical met scores per week of cleaned data
 
-If all sub-domain's are missing for a case. The case is excluded from analysis.
-So I will set to NA all met_week values that equal 0
 ```{r}
 physical_met_week <- paq_clean |> 
   mutate(
@@ -723,7 +663,8 @@ physical_met_week <- paq_clean |>
             `remove_if_not_0`))
 
 ```
-change all 0 values to NA
+If all sub-domain's are missing for a case. The case is excluded from analysis.
+So I will set all met_week values that equal 0 back to NA
 ```{r}
 physical_met_week[physical_met_week == 0] <- NA
 ```
@@ -733,6 +674,8 @@ physical_met_week[physical_met_week == 0] <- NA
 Continuous indicator MET-minutes per week
 
 do some visualizations of physical met scores
+
+Some outlines are giving the distribution a high right skew.
 ```{r}
 physical_met_week$met_week |> hist()
 ```
@@ -766,7 +709,7 @@ physical_met_group <-  physical_met_week |>
   )
 ```
 
-
+Most of the data is at or above 600 MET score per week.
 ```{r}
 janitor::tabyl(physical_met_group, `MET/week`)
 ```
