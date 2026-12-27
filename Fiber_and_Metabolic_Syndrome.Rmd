@@ -600,7 +600,7 @@ paq_clean_unclean <- paq_sel_week |>
     `>16_hours_sub` = case_when(
       if_any(ends_with("_min"), ~ .x / 60 > 16) ~16,
       TRUE ~ 0
-    ),
+      ),
     
     # Activity in a day last longer then 24 hours
     `>24_hours_total` = case_when(
@@ -612,37 +612,45 @@ paq_clean_unclean <- paq_sel_week |>
     `>7_days` = case_when(
       if_any(ends_with("_days"), ~ .x > 7 ) ~ 7,
       TRUE ~ 0
-    ),
+      ),
     
     # 0 days but more then 0 value 
-    `0_days_but_>0_value` = case_when( 
-      vw_days == 0 & vw_min > 0 |
-      mw_days == 0 & mw_min > 0 |
-      wb_days == 0 & wb_min > 0 |
-      vl_days == 0 & vl_min > 0 |
-      ml_days == 0 & ml_min > 0 ~ 1,
+    #`0_days_but_>0_value` = case_when( 
+    #  vw_days == 0 & vw_min > 0 |
+    #  mw_days == 0 & mw_min > 0 |
+    #  wb_days == 0 & wb_min > 0 |
+    #  vl_days == 0 & vl_min > 0 |
+    #  ml_days == 0 & ml_min > 0 ~ 1,
+    #  TRUE ~ 0
+    #),
+    `0_days_but_>0_value` = case_when(
+      pick(ends_with("_days")) |>  
+        rowSums(na.rm = TRUE) == 0 &
+        pick(ends_with("_min")) |> 
+        rowSums(na.rm = TRUE) > 0 ~ 1,
       TRUE ~ 0
-    ),
+      ),
     
     # remove case if any of above meet remove conditions
     # label to be removed later
     remove_if_not_0 = case_when(
-      `>16_hours_sub`       == 16 |
-      `>7_days`             == 7  |
-      `0_days_but_>0_value` == 1  |
-      `>24_hours_total`     == 24
-      ~
-        `>16_hours_sub`       + 
-        `>7_days`             + 
-        `0_days_but_>0_value` +
-        `>24_hours_total`,
-      
-      `>16_hours_sub`       == 0 &
-      `>7_days`             == 0 &
-      `0_days_but_>0_value` == 0 &
-      `>24_hours_total`     == 0 ~ 0,
-      
-      TRUE ~ -99 # output error needing to be fixed
+     # `>16_hours_sub`       == 16 |
+     # `>7_days`             == 7  |
+     # `0_days_but_>0_value` == 1  |
+     # `>24_hours_total`     == 24
+     # ~
+     #   `>16_hours_sub`       + 
+     #   `>7_days`             + 
+     #   `0_days_but_>0_value` +
+     #   `>24_hours_total`,
+     # 
+     # `>16_hours_sub`       == 0 &
+     # `>7_days`             == 0 &
+     # `0_days_but_>0_value` == 0 &
+     # `>24_hours_total`     == 0 ~ 0,
+       pick(contains(">")) |> 
+         rowSums() != 0 ~ rowSums(pick(contains(">"))),
+       TRUE ~ 0,
       ) 
   )
 
@@ -657,10 +665,21 @@ paq_clean_unclean |> filter(remove_if_not_0 != 0)
 ```
 A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
 
+testing
+```{r}
+paq_sel_week |> 
+  mutate(`0_days_but_>0_value` = case_when(
+    pick(ends_with("_days")) |>  
+      rowSums(na.rm = TRUE) == 0 &
+    pick(ends_with("_min")) |> 
+      rowSums(na.rm = TRUE) > 0 ~ 1,
+    TRUE ~ 0
+    )
+  )
+```
 
 
 Total physical met scores per week of cleaned data
-
 ```{r}
 physical_met_week <- paq_clean |> 
   mutate(
