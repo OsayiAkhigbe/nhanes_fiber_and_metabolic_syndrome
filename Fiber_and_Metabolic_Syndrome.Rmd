@@ -1,64 +1,58 @@
 ---
-title: "Association Between Fiber with CVD and All-Cause-Mortality (NHANES 2017-2018)"
-output: html_document
+title: "Association Between Fiber with CVD and All-Cause-Mortality in U.S. adults with MetS (NHANES 2017-2018)"
+author: "Osayi Akhigbe"
+data: "`r Sys.Date()`"
+output: 
+  rmdformats::robobook:
+    toc_depth: 3
 ---
 Data created: 2026-11-14
 
 Author: Osayi Akhigbe
 
-# {.tabset}
+**Replication study:**
+
+Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018. 
+[Original study link](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full)
+
+Headings follow [original study ](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full) for easy comparison.
+
+## 1 Introduction
+
+## 2 
+
+### 2.1 
+
+### 2.2 
+
+### 2.3 
+
+### 2.4 
+
+### 2.5 
+
+## 3 
+
+### 3.1 
+
+### 3.2 
+
+### 3.3 
+
+### 3.4 
+
+### 3.5 
+
+### 3.6 
+
+### 3.7 
+
+### 3.8 
+
+## 4 
 
 
-
-## What is this project
-
-**Replication:**
-
-Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018 <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
-
-Analysis is preformed only on complete observations. (Complete Case Analysis)
-
-- The standard missing treatment. But can introduce bias when the data isn't missing completely at random (MCAR)
-
-- Large potions of data missing for several variables. Overcome by large sample.
-
-**Fiber Observed Predictor**
-
-abstract:
-
-Dietary fiber is indigestible plant material that passes through the digestive tract, influencing multiple body systems along the way. Higher dietary fiber intake is associated with numerous health benefits, many of which may contribute to reduced cardiovascular disease (CVD) risk and overall mortality. However, its overall impact on all-cause mortality remains unclear. The purpose of this replication study is to provide ...
-
-There are two primary types of dietary fiber: soluble and insoluble. Both offer different health benefits and are found in a wide variety of plant-based foods in varying amounts.
-
-what is the goal of this analysis....
-
-Fiber is defined as ___ in the data...
-
-Fiber data is found in the CDC NHANES Data...
-
-discribe what NHANES is....
-
-Fiber intake had wide variability
-
-additional reclassification as Tertiles
-
-weakness. different types of fiber is not described ie soluble/insoluble fermentable etc...
-
-**Mortality Observed**
-
-all cause and CVD...
-
-probably not much to add here...
-
-
-**Covariates**
-
-Dietary fiber is primarily acquired from hole plant foods. Higher intakes of hole plant foods have been associated with numerous health benefits including a lowering of both CVD risk and all-case mortality. Naturally, there are a wide scope of dietary commissariats to be controlled for. Demographic and scieo economic variables and nessasry covariates as well as physical activity...
-
-
-
-
-
+## References
 
 
 BMI variable excluded...
@@ -83,16 +77,11 @@ pacman::p_load(                                    # loads the following package
   scales,     
   
   
-  
+  rmdformats,
   # Should this be included##############
   rmarkdown
 )
 ```
-
-
-
-
-
 
 ## *CDC NHANES Data used*
 
@@ -881,23 +870,13 @@ nhanes_selected |>
   gt::gt(caption = "Dietary Fiber Tertile table")
 ```
 
+
+
 ***Metabolic syndrome (MetS)***
 
-Metabolic syndrome (MetS) has multiple definitions with different clusters of factors that contribute to a increased risk of CVD and Diabetes melitus type 2 <https://pmc.ncbi.nlm.nih.gov/articles/PMC3115896/>. For the purpose of this study we'll be using the 2005 Adult Treatment Panel III (ATP III) diagnosis criteria. The criteria are as followed elevated waist circumference, triglycerides, blood pressure, fasting glucose and lowered HDL-cholesterol. <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
+Classifications are based on the Adult Treatment Panel III (ATP III) of metabolic syndrome (MetS)
 
-I believe this sentence maybe be a mistake in the original paper: "We did not adjust for body mass index (BMI) since central obesity is a defining component of MetS and adjusting for it could constitute adjusting for central obesity, which is a diagnostic criterion for MetS, may introduce collider bias." <https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full>
-
-If BMI is not to be adjusted for due to the potential for introducing collider bias, then the other ATP III criteria (waist circumference, triglycerides, HDL-C, blood pressure and glucose) should also be dropped for the same reason. Insted, they are included as covariates. Also the rest of the study indicates they are adjusting for BMI. See section 3.1 table 1; 3.3 Figure 2 & Table 2; 3.5 Table 3; and 3.8.
-
-For this replication, we will be adjusting for BMI as well as the rest of the ATP III criteria as a single MetS variable. This puts us in line to follow the studies reported Hazard ratios.
-
-The significants of MetS:
-
-Using the 2005 ATP III MetS definition a 2023 prospective cohort study found that participants with MetS had a 24% increased risk of all cause mortality and 44% increased risk of CVD. <https://pubmed.ncbi.nlm.nih.gov/37669100/>
-
-In 2011-2012 the US had a prevalence of 34.7% for MetS according to an NHANES cross-section. <https://jamanetwork.com/journals/jama/fullarticle/2293286#jld150012r5>
-
-Dietary fiber intake has been shown to be negatively associated with Metabolic syndrome. So it's impotent to consider MetS as a covariate when evaluating the Association between Dietary Fiber intake with CVD and All-Cause_Mortality. <https://pmc.ncbi.nlm.nih.gov/articles/PMC5793252/>
+Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
 
 "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
 ```{r}
