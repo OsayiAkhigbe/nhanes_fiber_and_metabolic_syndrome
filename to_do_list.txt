@@ -1,8 +1,11 @@
+Now closely replicating study
+28-12-26 doing...
+
+---------------------------------------------------------------------
+
 Covariates:
 
-    doing..................................................
-
-    Health behavior covariates:
+   Health behavior covariates:
 	- smoking status (never, former, or current smoker)
 	- alcohol use (non-drinker, moderate drinker, or heavy drinker; with heavy drinking generally defined as >2 drinks/day for men or >1 drink/day for women)
 
@@ -33,7 +36,7 @@ better Reclassification flow (tell a better story)
 	
 ----------------------------------------------------------------
 
-doing now...
+
 make sure all data is cleaned
 
 
