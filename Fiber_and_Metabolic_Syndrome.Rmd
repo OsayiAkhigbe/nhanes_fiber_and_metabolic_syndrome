@@ -1,23 +1,31 @@
 ---
-title: "Association Between Fiber with CVD and All-Cause-Mortality in U.S. adults with MetS (NHANES 2017-2018)"
+title: "Association Between Dietary Fiber with CVD and All-Cause-Mortality in U.S. adults with Metabolic Syndrome (NHANES 2017-2018)"
 author: "Osayi Akhigbe"
-data: "`r Sys.Date()`"
+date: "`r Sys.Date()`"
 output: 
-  rmdformats::robobook:
+  rmdformats::downcute:
     toc_depth: 3
+    downcute_theme: "chaos"
 ---
-Data created: 2026-11-14
 
-Author: Osayi Akhigbe
 
-**Replication study:**
+**Exact Replication study:**
 
 Association of dietary fiber intake with all-cause and cardiovascular mortality in U.S. adults with metabolic syndrome: NHANES 1999–2018. 
 [Original study link](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full)
 
-Headings follow [original study ](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full) for easy comparison.
+The headings follow the same format of the [original study ](https://www.frontiersin.org/journals/nutrition/articles/10.3389/fnut.2025.1659000/full) for easy comparison.
 
 ## 1 Introduction
+
+As Western lifestyle factors have become global, Metabolic syndrome (MetS) become a major health hazard around the world (
+[1](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866840/),
+[2](https://pmc.ncbi.nlm.nih.gov/articles/PMC7250157/)
+). 
+The WHO defines MetS as a pathologic condition marked by a cluster of CVD risk factors [(1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866840/). 
+The factors include abdominal obesity, insulin resistance, hypertension, and hyperlipidemia [(1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866840/). 
+MetS is a risk for other diseases, including type 2 diabetes mellitus  [(1)](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866840/).
+
 
 ## 2 
 
@@ -575,7 +583,6 @@ paq_clean_unclean <- paq_sel_week |>
   mutate(
     
     # Total hours
-    ##################don't need this if >16_hours question is based on sub-domains
     total_hours = rowSums(
       paq_sel_week |> 
       replace(is.na(paq_sel_week), 0) |> 
@@ -617,21 +624,20 @@ paq_clean_unclean <- paq_sel_week |>
        TRUE ~ 0,
       ) 
   )
-
-paq_clean <- paq_clean_unclean |>
-  filter(remove_if_not_0 == 0)
 ```
 
-cases to be removed
-
+Cases to be excluded
 ```{r}
 paq_clean_unclean |> filter(remove_if_not_0 != 0)
 ```
 
-A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were removed
+A total of `r paq_clean_unclean |> filter(remove_if_not_0 != 0) |> nrow()` cases were excluded from clean physical met data
+```{r}
+paq_clean <- paq_clean_unclean |>
+  filter(remove_if_not_0 == 0)
+```
 
 Total physical met scores per week of cleaned data
-
 ```{r}
 physical_met_week <- paq_clean |> 
   mutate(
@@ -648,17 +654,13 @@ physical_met_week <- paq_clean |>
 ```
 
 If all sub-domain's are missing for a case. The case is excluded from analysis. So I will set all met_week values that equal 0 back to NA
-
 ```{r}
 physical_met_week[physical_met_week == 0] <- NA
 ```
 
 Continuous indicator MET-minutes per week
 
-do some visualizations of physical met scores
-
-Some outlines are giving the distribution a high right skew.
-
+Some outliers are giving the distribution a high right skew.
 ```{r}
 physical_met_week$met_week |> 
   hist(
