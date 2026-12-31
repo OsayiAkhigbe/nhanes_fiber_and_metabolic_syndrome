@@ -26,7 +26,10 @@ The WHO defines MetS as a pathologic condition marked by a cluster of CVD risk f
 The factors include abdominal obesity, insulin resistance, hypertension, and hyperlipidemia ([2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866840/)). 
 MetS is a risk for other diseases, including type 2 diabetes mellitus ([2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866840/)).
 A weighted estimate suggests around 34.7% of the U.S. adult population (aged ≥20 years) met the 2005 ATP III criteria for metabolic syndrome during 2011-2016
-([3](https://pmc.ncbi.nlm.nih.gov/articles/PMC7312413/)). 
+([3](https://pmc.ncbi.nlm.nih.gov/articles/PMC7312413/)).
+A 2023 prospective cohort study using Cox proportional hazards models on (NHANES) III (1988-1994) and NHANES 1999-2014 data, found that adults (aged ≥18 years) with MetS had a 24% increased risk of all-cause mortality and a 44% increased risk of heart disease mortality compared to those without.
+([4](https://pmc.ncbi.nlm.nih.gov/articles/PMC10509744/)).
+
 
 
 ## 2 ### 2.1 ### 2.2 ### 2.3 ### 2.4 ### 2.5 ## 3 ### 3.1 ### 3.2 ### 3.3 ### 3.4 ### 3.5 ### 3.6 ### 3.7 ### 3.8 ## 4 
@@ -72,7 +75,7 @@ A weighted estimate suggests around 34.7% of the U.S. adult population (aged ≥
 ```{r message=FALSE}
 if (!require("pacman")) install.packages("pacman") # installs pacman if not yet installed
 pacman::p_load(                                    # loads the following packages. Auto installs missing packages.
-  nhanesA, 
+  nhanesA,    # For NHANES data sets
   survey,     # Needed for the survey weighted moldes
   #mice,      # I might do some sensitivity analysis at the end to compare results
   tidyverse, 
@@ -1391,8 +1394,8 @@ Codebook for the National Center for Health Statistics (NCHS) 2019 Public-Use Li
 
 `ucod_leading` - underlying cause of death 
 
-**1 through 10 combined for all cause mortality (Primary outcome)**.
-missing = assumed alive or ineligible. So all cause mortality = !is.na()
+**1 through 10 combined for all-cause mortality (Primary outcome)**.
+missing = assumed alive or ineligible. So all-cause mortality = !is.na()
 (needs change to factor) 
 
 - if `ucod_leading = 1` then **Diseases of heart (Secondary outcome**
