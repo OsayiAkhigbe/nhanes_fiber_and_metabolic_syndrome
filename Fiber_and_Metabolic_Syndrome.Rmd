@@ -27,7 +27,7 @@ The factors include abdominal obesity, insulin resistance, hypertension, and hyp
 MetS is a risk for other diseases, including type 2 diabetes mellitus ([2](https://pmc.ncbi.nlm.nih.gov/articles/PMC5866840/)).
 A weighted estimate suggests around 34.7% of the U.S. adult population (aged ≥20 years) met the 2005 ATP III criteria for metabolic syndrome during 2011-2016
 ([3](https://pmc.ncbi.nlm.nih.gov/articles/PMC7312413/)).
-A 2023 prospective cohort study using Cox proportional hazards models on (NHANES) III (1988-1994) and NHANES 1999-2014 data, found that adults (aged ≥18 years) with MetS had a 24% increased risk of all-cause mortality and a 44% increased risk of heart disease mortality compared to those without.
+<!-- A 2023 prospective cohort study using Cox proportional hazards models on (NHANES) III (1988-1994) and NHANES 1999-2014 data, found that adults (aged ≥18 years) with MetS had a 24% increased risk of all-cause mortality and a 44% increased risk of heart disease mortality compared to those without. -->
 ([4](https://pmc.ncbi.nlm.nih.gov/articles/PMC10509744/)).
 
 
@@ -73,8 +73,9 @@ A 2023 prospective cohort study using Cox proportional hazards models on (NHANES
 ## Packages used
 
 ```{r message=FALSE}
-if (!require("pacman")) install.packages("pacman") # installs pacman if not yet installed
-pacman::p_load(                                    # loads the following packages. Auto installs missing packages.
+if (!require("pacman")) 
+  install.packages("pacman") # installs pacman if not yet installed
+pacman::p_load(  # loads the following packages. Auto installs missing packages.
   nhanesA,    # For NHANES data sets
   survey,     # Needed for the survey weighted moldes
   #mice,      # I might do some sensitivity analysis at the end to compare results
@@ -122,15 +123,16 @@ if (!here(".data_sets") |>
 Function to download and save nhanes data frames if not already downloaded.
 ```{r}
 nhanes_data_grab <- function(file_name, codebook) {
-  if(file.exists(here(".data_sets", paste0(file_name, ".rds")))) {  # if file given .rds exists 
+  # if file given .rds exists 
+  if(file.exists(here(".data_sets", paste0(file_name, ".rds")))) {  
     #message("Loaded ", codebook,"...")                   
-    readRDS(here(".data_sets", paste0(file_name, ".rds")))          # load given .rds 
+    readRDS(here(".data_sets", paste0(file_name, ".rds"))) # load given .rds 
 } else {
     message("Downloading ", codebook,"...")
     nhanes(codebook) |>     # Download data frame
       saveRDS(here(         # Save data frame to disk in hidden folder
       ".data_sets/", paste0(file_name, ".rds"))) 
-    readRDS(here(".data_sets", paste0(file_name, ".rds")))          # load given .rds
+    readRDS(here(".data_sets", paste0(file_name, ".rds"))) # load given .rds
   }
 }
 ```
@@ -337,7 +339,6 @@ alq <- nhanes_data_grab("alq", paste0("ALQ_", LETTERS[10]))
 Create categories for alcohol use
 ```{r} 
 # need sex and age variables from demo data
-
 alq_cat <- demo |> 
   full_join(alq, "SEQN") |> 
   select(
@@ -594,7 +595,7 @@ paq_clean_unclean <- paq_sel_week |>
       select(ends_with("_min")) / 60
       ),
     
-    # Activity within a sub-domain makes up more then 16 hours in a day (Yes == 16)
+    # Activity in a sub-domain makes up > 16 hours in a day (Yes == 16)
     `>16_hours_sub` = case_when(
       if_any(ends_with("_min"), ~ .x / 60 > 16) ~16,
       TRUE ~ 0
@@ -813,10 +814,15 @@ reclassify `poverty_income_ratio`
 nhanes_selected <- nhanes_selected |> 
   mutate(
     poverty_cat = case_when(
-             poverty_income_ratio < 1 ~ "poor",
-             poverty_income_ratio >= 1 & poverty_income_ratio <= 1.9 ~ "nearly poor",
-             poverty_income_ratio > 1.9 & poverty_income_ratio <= 3.9 ~ "middle income",
-             poverty_income_ratio >= 4 ~ "high income"
+      poverty_income_ratio < 1 ~ "poor",
+      
+      poverty_income_ratio >= 1 & 
+        poverty_income_ratio <= 1.9 ~ "nearly poor",
+      
+      poverty_income_ratio > 1.9 & 
+        poverty_income_ratio <= 3.9 ~ "middle income",
+      
+      poverty_income_ratio >= 4 ~ "high income"
                     )
         )
 janitor::tabyl(nhanes_selected, poverty_cat) |> 
@@ -861,7 +867,7 @@ nhanes_selected <- nhanes_selected |>
         "Tertile3"
         )
       )
- )
+    )
 
 janitor::tabyl(nhanes_selected, fiber_tertiles) |> 
   gt::gt()
@@ -1129,7 +1135,8 @@ if (
   !file.exists(here::here(".data_sets/FlavonoidDB_documentation_1718.pdf"))
     ) {
   # location of USDA self-extracting archive
-  urls = "https://www.ars.usda.gov/ARSUserFiles/80400530/apps/flav_dr1tot_1718_sas.EXE"
+  urls = "https://www.ars.usda.gov/ARSUserFiles
+  /80400530/apps/flav_dr1tot_1718_sas.EXE"
   
   # Download data set from USDA food and nutrient database
   download.file(
@@ -1171,12 +1178,14 @@ flavonoid_selected <- flavonoid |>
     # partisipent sequence number
     SEQN  = seqn,
     # Flavanones
-    flavanones  = dr1t_fl_nones, # flavanones = eriodictyol + hesperetin + naringenin
+    # flavanones = eriodictyol + hesperetin + naringenin
+    flavanones  = dr1t_fl_nones, 
     eriodictyol = dr1t_fl758,
     hesperetin  = dr1t_fl759,
     naringenin  = dr1t_fl762, 
     # Flavones
-    flavones = dr1t_fl_ones,     # flavones = apigenin + luteolin
+    # flavones = apigenin + luteolin
+    flavones = dr1t_fl_ones,     
     apigenin = dr1t_fl770,
     luteolin = dr1t_fl773)
 ```
@@ -1277,7 +1286,8 @@ Participants included in the Public-use mortality files are all adults
 
 **Download Mortality data**
 ```{r}
-mortality_data_years <- c("2017_2018", "2015_2016")    # select mortality years to be downloaded
+ # select mortality years to be downloaded
+mortality_data_years <- c("2017_2018", "2015_2016")   
 
 urls <- c()       # Prevents duplicates in the event of rerunning code
 
