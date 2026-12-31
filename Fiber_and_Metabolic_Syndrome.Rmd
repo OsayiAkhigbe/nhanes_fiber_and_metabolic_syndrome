@@ -882,6 +882,15 @@ Classifications are based on the Adult Treatment Panel III (ATP III) of metaboli
 
 Index: <https://www.ahajournals.org/doi/10.1161/circulationaha.105.169404>
 
+###############Why age >=18. and not age >= 20.
+
+ATP III MetS age cut off point is at age 20  \
+"[Development of Age-Specific Adolescent Metabolic Syndrome Criteria That Are Linked to the Adult Treatment Panel III and International Diabetes Federation Criteria](https://doi.org/10.1016/j.jacc.2006.08.065)"
+"
+The growth curves for each MetS component passed through the ATP and IDF cut-points at 20 years of age such that adolescent cut-points were linked to the adult values. Age- and gender-specific cut-points for each MetS component were developed that can be used to define high-risk values in 12- to 19-year-olds. The prevalence of MetS in adolescents nearly doubled over the last decade and was 7.6% on the basis of the newly developed ATP adolescent criteria and 9.6% on the basis of the newly developed IDF adolescent criteria.
+"
+
+
 "Measure (any 3 of 5 constitute diagnosis of metabolic syndrome)"
 ```{r}
 mets_df <- nhanes_selected |> 
