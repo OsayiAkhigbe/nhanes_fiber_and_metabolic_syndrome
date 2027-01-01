@@ -38,11 +38,25 @@ also see ([6](https://pubs.acs.org/jafcau/article-abstract/69/25/7000/579481/Bio
 
 ## Deviations
 
-Paywalled. Unable to access the following resources:
+Reference [6] nad [7] were pay-walled. only abstracts were accesable.
 
-6. Nie Q, Hu J, Gao H, Li M, Sun Y, Chen H, Zuo S, Fang Q, Huang X, Yin J, Nie S. Bioactive Dietary Fibers Selectively Promote Gut Microbiota to Exert Antidiabetic Effects. *J. Agric. Food Chem*. (2021) 69 (25): 7000–7015. doi: 10.1021/acs.jafc.1c01465  \
+6. Nie Q, Hu J, Gao H, Li M, Sun Y, Chen H, Zuo S, Fang Q, Huang X, Yin J, Nie S. Bioactive Dietary Fibers Selectively Promote Gut Microbiota to Exert Antidiabetic Effects. 
+*J. Agric. Food Chem*. (2021) 69 (25): 7000–7015. doi: 10.1021/acs.jafc.1c01465  \
 [DOI](https://doi.org/10.1021/acs.jafc.1c01465) |
-[Pubmed Abstract](https://pubs.acs.org/jafcau/article-abstract/69/25/7000/579481/Bioactive-Dietary-Fibers-Selectively-Promote-Gut?redirectedFrom=fulltext) |
+[Abstract](https://pubs.acs.org/jafcau/article-abstract/69/25/7000/579481/Bioactive-Dietary-Fibers-Selectively-Promote-Gut?redirectedFrom=fulltext)
+
+7. Baghurst PA, Rohan TE.  High-fiber diets and reduced risk of breast cancer.
+*Int J Cancer*. 1994 Jan 15;56(2):173-6. doi: 10.1002/ijc.2910560204.  \
+[DOI](https://doi.org/10.1002/ijc.2910560204) |
+[Pubmed Abstract](https://pubmed.ncbi.nlm.nih.gov/8314297/)
+
+
+## Limitations of source paper
+
+Based on the abstract: High-fiber diets and reduced risk of breast cancer
+([7](https://pubmed.ncbi.nlm.nih.gov/8314297/)). The abstract doesn't report adjusting for isoflavones. Considering the publication year of 1994 predates the USDA flavonoid intake database of 2007  ([23](https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/)), its unlikely that isoflavones or other flavonoids were adjusted for. Soy isoflavone is a relevant confounder for hormone-dependent cancers. A 2022 meta-analysis following PRISMA 2020 guidelines, concludes that Soy consumption and its resulting isoflavones intake can reduce the risk of breast cancer rates for pre and post menopausal women ([24](https://pmc.ncbi.nlm.nih.gov/articles/PMC8931889/)).
+
+
 
 
 ## References
@@ -76,6 +90,27 @@ Paywalled. Unable to access the following resources:
 [DOI](https://doi.org/10.3390/nu10010024) |
 [Pubmed Abstract](https://pubmed.ncbi.nlm.nih.gov/29278406/) |
 [PMC free article](https://pmc.ncbi.nlm.nih.gov/articles/PMC5793252/)
+
+6. Nie Q, Hu J, Gao H, Li M, Sun Y, Chen H, Zuo S, Fang Q, Huang X, Yin J, Nie S. Bioactive Dietary Fibers Selectively Promote Gut Microbiota to Exert Antidiabetic Effects. 
+*J. Agric. Food Chem*. (2021) 69 (25): 7000–7015. doi: 10.1021/acs.jafc.1c01465  \
+[DOI](https://doi.org/10.1021/acs.jafc.1c01465) |
+[Abstract](https://pubs.acs.org/jafcau/article-abstract/69/25/7000/579481/Bioactive-Dietary-Fibers-Selectively-Promote-Gut?redirectedFrom=fulltext)
+
+7. Baghurst PA, Rohan TE.  High-fiber diets and reduced risk of breast cancer.
+*Int J Cancer*. 1994 Jan 15;56(2):173-6. doi: 10.1002/ijc.2910560204.  \
+[DOI](https://doi.org/10.1002/ijc.2910560204) |
+[Pubmed Abstract](https://pubmed.ncbi.nlm.nih.gov/8314297/)
+
+
+#####need better sortieing for this  \
+[23.] Food Surveys Research Group: Beltsville, MD. 
+[FNDDS Flavonoid database](https://www.ars.usda.gov/northeast-area/beltsville-md-bhnrc/beltsville-human-nutrition-research-center/food-surveys-research-group/docs/fndds-flavonoid-database/#)
+
+[24.] Boutas I, Kontogeorgi A, Dimitrakakis C, Kalantaridou S. Soy Isoflavones and Breast Cancer Risk: A Meta-analysis.
+*In Vivo.* 2022 Mar 3;36(2):556–562. doi: 10.21873/invivo.12737  \
+[DOI](https://doi.org/10.21873/invivo.12737) |
+[Pubmed Abstract](https://pubmed.ncbi.nlm.nih.gov/35241506/) |
+[PMC free article](https://pmc.ncbi.nlm.nih.gov/articles/PMC8931889/)
 
 
 
